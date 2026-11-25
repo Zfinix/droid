@@ -52,64 +52,58 @@
   <div class="hero-copy pre">
     <h1 class="display">Your phone.<br>Any agent.</h1>
     <p class="hero-lede">Droid is a free, open source app that runs an AI agent on your Android phone, with your apps and your logins. Chat with it in the app, on Telegram, WhatsApp or iMessage, or drive it from Claude Code.</p>
-    <div class="hero-cta">
-      <div class="get-row">
-        <div class="get-main">
-          <a class="store" href="/download"><img src="img/android.svg" alt="" width="22" height="22"><span>Download for Android</span></a>
-          <p class="hero-fine">Android 8+, 64-bit phones. Not on iPhone.</p>
-        </div>
-        <div class="get-qr" hidden>
-          <div class="qr" data-qr="https://droid.withaster.dev/download" data-qr-label="QR code that downloads Droid on your phone"></div>
-          <p>Scan with your phone's camera to download</p>
-        </div>
-      </div>
-      <ol class="steps-mini" aria-label="Install in 3 steps">
-        <li>Open the downloaded file</li>
-        <li>Allow installs from your browser</li>
-        <li>Tap Install</li>
-      </ol>
-      <a class="steps-help" href="#get">Help with installing</a>
-    </div>
   </div>
 
   <div class="hero-stage">
     <div class="side side-left pre">
       <p class="eyebrow light">Talk to it in</p>
-      <div class="channels">
-        <span class="channel is-on"><span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>The app</span>
-        <a class="channel" href="#chats">Telegram</a>
-        <a class="channel" href="#chats">WhatsApp</a>
-        <a class="channel" href="#chats">iMessage</a>
+      <div class="channels" role="tablist" aria-label="Chat app">
+        <button class="channel" role="tab" data-channel="imessage" aria-selected="true"><span class="rail"><span class="rail-fill"></span></span>iMessage</button>
+        <button class="channel" role="tab" data-channel="whatsapp" aria-selected="false"><span class="rail"><span class="rail-fill"></span></span>WhatsApp</button>
+        <button class="channel" role="tab" data-channel="telegram" aria-selected="false"><span class="rail"><span class="rail-fill"></span></span>Telegram</button>
       </div>
     </div>
 
     <div class="phone-scene">
       <div class="mascot-perch pre" aria-hidden="true"><picture><source srcset="mascot/bunny-hello.webp" type="image/webp"><img src="mascot/bunny-hello.png" alt="" width="340" height="419"></picture></div>
-      <div class="device hero-phone pre" role="img" aria-label="Droid's chat on an Android phone: asked to order the usual from KFC, it finds the deal and waits for a yes before it places the order">
-        <div class="device-body">
-          <span class="key key-power"></span><span class="key key-volume"></span>
-          <div class="device-glass"><div class="display-area"><div class="ios-ui app-droid a-ui"></div><span class="punch"></span><span class="gesture"></span></div></div>
-        </div>
-      </div>
+      <div class="ios hero-ios pre" role="img" aria-label="Example conversation with Droid"><span class="ios-key l action"></span><span class="ios-key l vup"></span><span class="ios-key l vdown"></span><span class="ios-key r side"></span><span class="ios-key r camera"></span><div class="ios-screen"><div class="ios-ui app-imessage" data-app="imessage"></div></div><span class="ios-island"></span></div>
       <div class="floor-shadow" aria-hidden="true"></div>
     </div>
 
     <div class="side side-right pre">
       <p class="eyebrow light">Ask it to</p>
-      <div class="tasks" role="group" aria-label="Example task">
-        <button class="task" type="button" data-task="food" aria-pressed="true">Order dinner</button>
-        <button class="task" type="button" data-task="text" aria-pressed="false">Text a friend</button>
-        <button class="task" type="button" data-task="music" aria-pressed="false">Play focus music</button>
-        <button class="task" type="button" data-task="remember" aria-pressed="false">Remember a habit</button>
+      <div class="tasks" role="tablist" aria-label="Example task">
+        <button class="task" role="tab" data-task="food" aria-selected="true">Order dinner</button>
+        <button class="task" role="tab" data-task="delivery" aria-selected="false">Track the driver</button>
+        <button class="task" role="tab" data-task="music" aria-selected="false">Play focus music</button>
+        <button class="task" role="tab" data-task="remember" aria-selected="false">Remember a habit</button>
       </div>
     </div>
+  </div>
+
+  <div class="hero-cta">
+    <div class="get-row">
+      <div class="get-main">
+        <a class="store" href="/download"><img src="img/android.svg" alt="" width="22" height="22"><span>Download for Android</span></a>
+        <p class="hero-fine">Android 8+, 64-bit phones. Not on iPhone.</p>
+      </div>
+      <div class="get-qr" hidden>
+        <div class="qr" data-qr="https://droid.withaster.dev/download" data-qr-label="QR code that downloads Droid on your phone"></div>
+        <p>Scan with your phone's camera to download</p>
+      </div>
+    </div>
+    <ol class="steps-mini" aria-label="Install in 3 steps">
+      <li>Open the downloaded file</li>
+      <li>Allow installs from your browser</li>
+      <li>Tap Install</li>
+    </ol>
+    <a class="steps-help" href="#get">Help with installing</a>
   </div>
 </header>
 
 <main>
   <section class="band mist" id="features">
     <div class="wrap">
-      <p class="eyebrow center">Features</p>
       <h2 class="h2 center">Everything it needs.</h2>
       <div class="bento">
         <article class="card">
@@ -177,7 +171,6 @@
 
   <section class="band white" id="agents">
     <div class="wrap center">
-      <p class="eyebrow">Agents</p>
       <h2 class="h2">Bring your own agent.</h2>
       <p class="sub">Any MCP client gets the same eyes and hands as the built-in agent. Zed and JetBrains add Droid as an ACP agent.</p>
     </div>
@@ -223,7 +216,6 @@
 
   <section class="band blue" id="chats">
     <div class="wrap center">
-      <p class="eyebrow light">Chat apps</p>
       <h2 class="h2">Or talk to it from your chat app.</h2>
       <p class="sub light">The same agent, from any phone or computer you message on. What it learns comes along, whichever you use.</p>
     </div>
@@ -237,7 +229,6 @@
 
   <section class="band white" id="access">
     <div class="wrap">
-      <p class="eyebrow center">Privacy and safety</p>
       <h2 class="h2 center">What it can access.</h2>
       <div class="access">
         <article class="access-item">
@@ -271,7 +262,6 @@
 
   <section class="band mist" id="pricing">
     <div class="wrap center">
-      <p class="eyebrow">Pricing</p>
       <h2 class="h2">Free on your phone.</h2>
       <p class="sub">A rented cloud phone starts at $20 a month and makes you sign in to everything again. Yours is already signed in.</p>
       <div class="plans">
@@ -306,7 +296,6 @@
 
   <section class="band white" id="faq">
     <div class="wrap narrow">
-      <p class="eyebrow center">Support</p>
       <h2 class="h2 center">Questions, answered.</h2>
       <div class="faq">
         <details class="qa is-open" open><summary>Is it really free?<span class="plus" aria-hidden="true"></span></summary><div class="qa-a"><p>Yes. The app and the agent are Apache-2.0. The free models need no account or key, but they run on a trial service that keeps logs. You only pay a model provider if you pick a paid one. Aster Relay, coming soon, will be an optional $5 a month.</p></div></details>

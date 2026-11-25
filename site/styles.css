@@ -158,18 +158,19 @@ button:focus { outline: none; }
 .channels { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .channel { position: relative; border: 0; background: transparent; padding: 6px 22px 6px 0; cursor: pointer; font: 700 clamp(28px, 2.7vw, 40px)/1.05 var(--display); letter-spacing: -0.04em; color: rgba(255, 255, 255, 0.6); transition: color 220ms ease, transform 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
 .channel:active { transform: scale(0.98); }
-.channel.is-on { color: #fff; cursor: default; }
+.channel[aria-selected="true"] { color: #fff; }
 .rail { position: absolute; right: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .rail-fill { position: absolute; inset: 0; background: var(--lime); transform: scaleY(0); transform-origin: top; }
-@media (hover: hover) and (pointer: fine) { .channel:not(.is-on):hover { color: rgba(255, 255, 255, 0.82); } }
+@media (hover: hover) and (pointer: fine) { .channel:not([aria-selected="true"]):hover { color: rgba(255, 255, 255, 0.82); } }
 .tasks { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .task { height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font-size: 15.5px; font-weight: 650; color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%); border: 1px solid rgba(255, 255, 255, 0.26); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -8px rgba(4, 30, 20, 0.5); transition: transform 160ms var(--ease-out), filter 160ms ease; -webkit-tap-highlight-color: transparent; }
 .task:active { transform: scale(0.96); }
-.task[aria-pressed="true"] { color: #7a5300; background: linear-gradient(180deg, #fff7d9 0%, #fbe49a 100%); border-color: #efcb5c; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), 0 8px 18px -8px rgba(140, 100, 0, 0.55); }
-@media (hover: hover) and (pointer: fine) { .task:not([aria-pressed="true"]):hover { filter: brightness(1.12); } }
+.task[aria-selected="true"] { color: #7a5300; background: linear-gradient(180deg, #fff7d9 0%, #fbe49a 100%); border-color: #efcb5c; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), 0 8px 18px -8px rgba(140, 100, 0, 0.55); }
+@media (hover: hover) and (pointer: fine) { .task:not([aria-selected="true"]):hover { filter: brightness(1.12); } }
 
 .phone-scene { position: relative; perspective: 1900px; padding: 10px 30px 40px; }
 .floor-shadow { position: absolute; left: 12%; right: 12%; bottom: 8px; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(6, 40, 28, 0.45), transparent); filter: blur(8px); }
+.device-hero { --w: 372px; transform: rotateY(var(--ry, -16deg)) rotateX(var(--rx, 7deg)) rotateZ(1.5deg); transition: transform 600ms var(--ease-out); }
 .nav-short { display: none; }
 .mascot-perch { position: absolute; z-index: 20; right: -122px; top: -46px; width: 156px; filter: drop-shadow(0 18px 20px rgba(6, 40, 28, 0.28)); transform: rotate(6deg); }
 .mascot-perch img, .mascot-finale img, .relay-mascot { width: 100%; height: auto; }
@@ -433,7 +434,7 @@ button:focus { outline: none; }
   .side-left, .side-right { align-items: center; text-align: center; }
   .channels, .tasks { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
   .channel { font: 650 15px/1 var(--body); letter-spacing: 0; height: 40px; padding: 0 16px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08)); border: 1px solid rgba(255, 255, 255, 0.26); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28); }
-  .channel.is-on { color: #1f2522; background: linear-gradient(180deg, #fff, #eef1ef); }
+  .channel[aria-selected="true"] { color: #1f2522; background: linear-gradient(180deg, #fff, #eef1ef); }
   .rail { display: none; }
   .side-right { order: 3; }
   .task { height: 40px; font-size: 14.5px; }
@@ -449,8 +450,8 @@ button:focus { outline: none; }
 }
 @media (max-width: 560px) {
   .band { padding: 96px 20px; }
-  .phone-scene { padding-top: 96px; }
-  .mascot-perch { width: 88px; right: 44px; top: 0; }
+  .device-hero { --w: 300px; }
+  .mascot-perch { width: 110px; height: 128px; right: -18px; top: -40px; }
   .card-row { flex-direction: column; align-items: flex-start; }
   .copy-cmd { font-size: 13px; }
   .nav-right { gap: 14px; }
@@ -472,20 +473,16 @@ button:focus { outline: none; }
   .marquee-track { animation: none; }
 }
 
-/* hero motion: one entrance on load, then the phone is alive. The screen is laid out 440 wide and scaled into the glass */
-.hero-phone { --w: 360px; --s: 0.7519; transform: rotateY(var(--ry, -14deg)) rotateX(var(--rx, 6deg)) rotateZ(1deg); transition: transform 1150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 500ms ease-out; }
-.hero-phone.pre { opacity: 0; transform: translateY(90px) rotateY(-36deg) rotateX(24deg) rotateZ(5deg) scale(0.88); }
-.hero-phone .device-body { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 0 0 2px rgba(150, 142, 128, 0.35), 0 40px 70px -30px rgba(21, 26, 38, 0.45); }
-.hero-phone .device-glass::after { background: linear-gradient(118deg, rgba(255, 255, 255, 0) calc(var(--gx, 0%) - 10%), rgba(255, 255, 255, 0.11) calc(var(--gx, 0%) + 6%), rgba(255, 255, 255, 0) calc(var(--gx, 0%) + 34%)); }
-.hero-phone .a-ui { height: calc(100% / var(--s)); transition: opacity 220ms ease-out, filter 220ms ease-out, transform 260ms cubic-bezier(0.23, 1, 0.32, 1); }
-.hero-phone .punch { z-index: 7; }
-.hero-phone .gesture { z-index: 7; color: #fff; opacity: 0.7; }
-.hero-phone.leaving .a-ui { opacity: 0; filter: blur(8px); transform: scale(var(--s)) translateY(14px); }
-.hero-phone.entering .a-ui { opacity: 0; filter: blur(8px); transform: scale(var(--s)) translateY(-14px); transition: none; }
+/* hero motion: one entrance on load, then the phone is alive */
+.ios.hero-ios { --w: 360px; --s: 0.7681; transform: rotateY(var(--ry, -14deg)) rotateX(var(--rx, 6deg)) rotateZ(1deg); transition: transform 1150ms cubic-bezier(0.16, 1, 0.3, 1), opacity 500ms ease-out; }
+.hero-ios.pre { opacity: 0; transform: translateY(90px) rotateY(-36deg) rotateX(24deg) rotateZ(5deg) scale(0.88); }
+.hero-ios .ios-screen::after { background: linear-gradient(118deg, rgba(255, 255, 255, 0) calc(var(--gx, 0%) - 10%), rgba(255, 255, 255, 0.13) calc(var(--gx, 0%) + 6%), rgba(255, 255, 255, 0) calc(var(--gx, 0%) + 34%)); }
+.hero-ios .ios-ui { transition: opacity 220ms ease-out, filter 220ms ease-out, transform 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+.hero-ios.leaving .ios-ui { opacity: 0; filter: blur(8px); transform: scale(var(--s)) translateY(14px); }
+.hero-ios.entering .ios-ui { opacity: 0; filter: blur(8px); transform: scale(var(--s)) translateY(-14px); transition: none; }
 .hero-copy.pre > * { opacity: 0; transform: translateY(16px); filter: blur(6px); }
 .hero-copy > * { transition: opacity 700ms ease-out, transform 900ms cubic-bezier(0.16, 1, 0.3, 1), filter 700ms ease-out; }
 .hero-copy > *:nth-child(2) { transition-delay: 90ms; }
-.hero-copy > *:nth-child(3) { transition-delay: 180ms; }
 .side { transition: opacity 600ms ease-out 520ms, transform 800ms cubic-bezier(0.16, 1, 0.3, 1) 520ms; }
 .side-left.pre { opacity: 0; transform: translateX(-24px); }
 .side-right.pre { opacity: 0; transform: translateX(24px); }
@@ -502,10 +499,10 @@ button:focus { outline: none; }
 .fan4-item:nth-child(1) { transform: rotateY(10deg) rotateX(4deg); }
 .fan4-item:nth-child(2) { transform: rotateX(4deg) translateY(-16px); }
 .fan4-item:nth-child(3) { transform: rotateY(-10deg) rotateX(4deg); }
-@media (max-width: 560px) { .hero-phone { --w: 290px; --s: 0.6057; } .soon { margin-right: 0; } }
+@media (max-width: 560px) { .ios.hero-ios { --w: 300px; --s: 0.6401; } .soon { margin-right: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-phone, .hero-phone.pre, .mascot-perch.pre, .side.pre, .hero-copy.pre > * { opacity: 1; filter: none; }
-  .hero-phone.pre { transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg); }
+  .hero-ios, .hero-ios.pre, .mascot-perch.pre, .side.pre, .hero-copy.pre > * { opacity: 1; filter: none; }
+  .hero-ios.pre { transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg); }
   .mascot-perch.pre, .side.pre, .hero-copy.pre > * { transform: none; }
 }
 
