@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Droid hero stage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div class="hs-card {{tone}}" data-theme="light" style="background: {{bg}}">
+<sc-if value="{{photo}}" hint-placeholder-val="{{ false }}"><img src="{{photo}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{heroPos}}"></sc-if><sc-if value="{{grain}}" hint-placeholder-val="{{ true }}"><div class="grain" aria-hidden="true"></div></sc-if>
+<div class="hs-grid">
+<div class="hs-col l">
+<p class="hs-label">Talk to it in</p>
+<div class="hs-stack" role="tablist" aria-label="Chat app"><span class="lgm" aria-hidden="true"></span>
+<sc-for list="{{channels}}" as="c" hint-placeholder-count="4">
+<button type="button" role="tab" class="hs-tile {{c.cls}}" aria-selected="{{c.on}}" onClick="{{c.pick}}"><span class="hs-ic" style="background: {{c.bg}}; color: #fff"><sc-if value="{{c.img}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.glyph}}" hint-placeholder-val="{{ true }}"><span class="hs-glyph {{c.glyph}}"></span></sc-if></span><span class="hs-tx"><strong>{{c.label}}</strong><small>{{c.note}}</small></span><span class="hs-rail"><span style="transform: scaleX({{c.progress}})"></span></span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; justify-content: center">
+<div class="sim" data-theme="light">
+<div class="ios {{phoneCls}}" role="img" aria-label="{{phoneLabel}}"><span class="ios-key l action"></span><span class="ios-key l vup"></span><span class="ios-key l vdown"></span><span class="ios-key r side"></span><span class="ios-key r camera"></span>
+<div class="ios-screen"><div class="ios-ui app-{{app}}">
+<sc-if value="{{isTg}}" hint-placeholder-val="{{ false }}"><div class="tg-wall"></div></sc-if>
+<div class="i-scroll"><div class="i-track">
+<sc-for list="{{items}}" as="m" hint-placeholder-count="4">
+<div key="{{m.key}}" class="{{m.cls}}">{{m.text}}<sc-if value="{{m.dots}}" hint-placeholder-val="{{ false }}"><i></i><i></i><i></i></sc-if><sc-if value="{{m.hasTm}}" hint-placeholder-val="{{ false }}"><span class="tm">{{m.tm}}<sc-if value="{{m.ticks}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 17 11" aria-hidden="true"><path d="M1 5.8 4 8.8 10.4 1.6M6.4 8.2l.6.6 6.4-7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></span></sc-if><sc-if value="{{m.keys}}" hint-placeholder-val="{{ false }}"><span class="{{m.hit}}">{{m.yes}}</span><span>Not now</span></sc-if></div>
+</sc-for>
+</div></div>
+
+<sc-if value="{{isIm}}" hint-placeholder-val="{{ false }}">
+<div class="i-fade"></div>
+<span class="i-cap g im-back"><span class="lgm" aria-hidden="true"></span><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2.5 10 10 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="im-badge">4</span></span>
+<img class="i-avatar im-avatar" src="/_blob/76a053a3dff7d6a7cd35900afef7e348" alt="">
+<span class="i-cap g im-name"><span class="lgm" aria-hidden="true"></span>Droid <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1.5 1.5 5.5 6l-4 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span class="i-circ g im-video"><span class="lgm" aria-hidden="true"></span><svg width="27" height="19" viewBox="0 0 28 20" aria-hidden="true"><rect x="1.2" y="2.2" width="17.6" height="15.6" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.1"></rect><path d="M20 8.3 26.5 4.2v11.6L20 11.7z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"></path></svg></span>
+<span class="i-circ g im-plus"><span class="lgm" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15M2.5 10h15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path></svg></span>
+<span class="i-cap g im-field"><span class="lgm" aria-hidden="true"></span><span class="{{fieldCls}}">{{fieldText}}</span><sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><span class="im-send {{sendCls}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if><sc-if value="{{idle}}" hint-placeholder-val="{{ true }}"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M2 7v4M6 4v10M10 1.5v15M14 5v8M18 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if></span>
+</sc-if>
+
+<sc-if value="{{isWa}}" hint-placeholder-val="{{ false }}">
+<div class="wa-bar"></div>
+<span class="i-circ wa-back"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2.5 10 10 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<img class="i-avatar wa-avatar" src="/_blob/76a053a3dff7d6a7cd35900afef7e348" alt="">
+<span class="wa-who"><strong>Droid</strong><small class="sub">{{sub}}</small></span>
+<span class="i-cap wa-calls"><svg width="27" height="19" viewBox="0 0 28 20" aria-hidden="true"><rect x="1.2" y="2.2" width="17.6" height="15.6" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.1"></rect><path d="M20 8.3 26.5 4.2v11.6L20 11.7z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.8 9 2.3l2 4.6-2.3 1.6a11.5 11.5 0 0 0 6.8 6.8l1.6-2.3 4.6 2-.5 2.4a2.4 2.4 0 0 1-2.4 1.9A17.4 17.4 0 0 1 2.7 5.2a2.4 2.4 0 0 1 1.9-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg></span>
+<div class="wa-compose"></div>
+<span class="wa-plus"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg></span>
+<span class="wa-field"><span class="host {{fieldCls}}">{{typedText}}</span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M20 11.5V7a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v8a5 5 0 0 0 5 5h4.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path><path d="M11.5 20v-3.5a5 5 0 0 1 5-5H20" fill="none" stroke="currentColor" stroke-width="1.9"></path></svg></span>
+<span class="wa-cam"><svg width="27" height="23" viewBox="0 0 26 22" aria-hidden="true"><path d="M2.5 6.5h4.2l2-3h8.6l2 3h4.2v12.5H2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><circle cx="13" cy="12.4" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle></svg></span>
+<span class="wa-mic {{sendCls}}"><sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.6 2.8 10.1c-.9.4-.9 1.6 0 1.9l4.7 1.6 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 4.8 3.5c.7.5 1.7.1 1.9-.8l3.1-15.6c.2-1-.8-1.8-1.7-1.4zM9.5 14.2l8.6-7.4-6.8 8.7-.4 3.1z" fill="currentColor"></path></svg></sc-if><sc-if value="{{idle}}" hint-placeholder-val="{{ true }}"><svg width="15" height="21" viewBox="0 0 16 22" aria-hidden="true"><rect x="4" y="1.2" width="8" height="12.6" rx="4" fill="currentColor"></rect><path d="M1.2 10a6.8 6.8 0 0 0 13.6 0M8 17v3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></sc-if></span>
+</sc-if>
+
+<sc-if value="{{isTg}}" hint-placeholder-val="{{ false }}">
+<div class="i-fade" style="opacity: .35"></div>
+<span class="i-circ g tg-back"><span class="lgm" aria-hidden="true"></span><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2.5 10 10 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span class="i-cap g tg-name"><span class="lgm" aria-hidden="true"></span><strong>Droid</strong><small class="sub">{{sub}}</small></span>
+<img class="i-avatar tg-avatar" src="/_blob/76a053a3dff7d6a7cd35900afef7e348" alt="">
+<span class="i-circ tg-menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1.5 1.5h15M1.5 7h15M1.5 12.5h15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg></span>
+<span class="i-circ g tg-clip"><span class="lgm" aria-hidden="true"></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 11.4-8.6 8.6a5.8 5.8 0 0 1-8.2-8.2l8.6-8.6a3.9 3.9 0 0 1 5.5 5.5l-8.6 8.6a1.9 1.9 0 0 1-2.7-2.7l7.9-7.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>
+<span class="i-cap g tg-field"><span class="lgm" aria-hidden="true"></span><span class="{{fieldCls}}">{{fieldText}}</span><span class="e"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><circle cx="8.8" cy="10" r="1.2" fill="currentColor"></circle><circle cx="15.2" cy="10" r="1.2" fill="currentColor"></circle><path d="M8 14.2a4.6 4.6 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span><span class="tg-send {{sendCls}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.6 2.8 10.1c-.9.4-.9 1.6 0 1.9l4.7 1.6 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 4.8 3.5c.7.5 1.7.1 1.9-.8l3.1-15.6c.2-1-.8-1.8-1.7-1.4zM9.5 14.2l8.6-7.4-6.8 8.7-.4 3.1z" fill="currentColor"></path></svg></span></span>
+</sc-if>
+
+<sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
+<div class="d-top"><span class="d-back"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span><span class="d-av"><dc-import name="Mascot" mood="{{perchMood}}" size="38" hint-size="38px,34px"></dc-import></span><span class="d-who"><strong>Droid</strong><small class="sub">{{sub}}</small></span><sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="d-stop">Stop</span></sc-if></div>
+<span class="d-box"><span class="{{fieldCls}}">{{fieldText}}</span><span class="d-send {{sendCls}}"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></span>
+</sc-if>
+
+<div class="i-status"><span>{{clock}}</span><span class="r"><svg width="19" height="12" viewBox="0 0 19 12" aria-hidden="true"><rect x="0" y="8" width="3.2" height="4" rx="1" fill="currentColor"></rect><rect x="5" y="5.5" width="3.2" height="6.5" rx="1" fill="currentColor"></rect><rect x="10" y="3" width="3.2" height="9" rx="1" fill="currentColor"></rect><rect x="15" y="0" width="3.2" height="12" rx="1" fill="currentColor"></rect></svg><svg width="17" height="12" viewBox="0 0 17 12" aria-hidden="true"><path d="M8.5 2.4c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.8 10.8 0 0 0 8.5.6 10.8 10.8 0 0 0 1 3.6l1.2 1.3a9 9 0 0 1 6.3-2.5zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3a7.2 7.2 0 0 0-9.8 0l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zm0 3.5L6.4 7.8a3 3 0 0 1 4.2 0z" fill="currentColor"></path></svg><span class="i-batt">85</span></span></div>
+<span class="i-home"></span>
+</div></div>
+<span class="ios-island"></span>
+</div>
+<div class="perch" aria-hidden="true"><dc-import name="Mascot" mood="{{perchMood}}" size="{{perchSize}}" hint-size="118px,105px"></dc-import></div>
+<div class="floor" aria-hidden="true"></div>
+</div>
+</div>
+<div class="hs-col r">
+<p class="hs-label">Ask it to</p>
+<div class="hs-stack" role="tablist" aria-label="Example task"><span class="lgm" aria-hidden="true"></span>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" class="hs-tile {{t.cls}}" aria-selected="{{t.on}}" onClick="{{t.pick}}"><span class="hs-fill" style="color: {{t.color}}"><span class="hs-glyph {{t.glyph}}"></span></span><span class="hs-tx"><strong>{{t.label}}</strong><small>{{t.note}}</small></span></button>
+</sc-for>
+</div>
+<p class="hs-models">Works with<span class="hs-glyph si-claude" style="color: #d97757"></span><span class="hs-glyph si-gemini" style="color: #4f6bed"></span><span class="hs-glyph si-gpt" style="color: #111113"></span><span class="hs-glyph si-llama" style="color: #0467df"></span>and more</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"photo":{"editor":"text","default":""},"bg":{"editor":"text","default":"#52706a"},"tone":{"editor":"enum","options":["dark","light"],"default":"dark"},"pos":{"editor":"text","default":"50% 100%"},"$preview":{"width":1288,"height":880}}'>
+const LIVE = {
+  food: [
+    { me: 'Order my usual from KFC' },
+    { them: 'On it. Opening Uber Eats.' },
+    { them: '12pc Chicken Bucket for $21.99, down from $34.99. Place the order?', ask: true },
+    { me: 'Yes', reply: true },
+    { them: 'Placed. It arrives between 1:10 and 1:25 pm. I will check on the driver every 8 minutes.', done: true }
+  ],
+  driver: [
+    { me: 'Where is my driver?' },
+    { them: 'Checking Uber Eats.' },
+    { them: 'About 6 minutes away, two streets over. I will tell you when he pulls up.' },
+    { them: 'He is outside now.', done: true }
+  ],
+  music: [
+    { me: 'Play my focus playlist, not too loud' },
+    { them: 'Opening Spotify.' },
+    { them: 'Focus is playing at 40% volume. Tell me when to stop.', done: true }
+  ],
+  habit: [
+    { me: 'I like a quiet phone after 10 pm' },
+    { them: 'Noted. After 10 pm I will keep things quiet.' },
+    { me: 'Make that a routine' },
+    { them: 'Saved a skill called quiet mode. It turns on Do Not Disturb and lowers the ring volume.', done: true }
+  ]
+};
+const ORDER = { ch: ['whatsapp', 'imessage', 'telegram', 'app'], model: ['claude', 'gemini', 'gpt', 'llama'], task: ['food', 'driver', 'music', 'habit'] };
+const DEF = { ch: 'whatsapp', model: 'claude', task: 'food' };
+const IDLE_SUB = { whatsapp: 'online', telegram: 'bot', app: 'Running on your phone', imessage: '' };
+const BUSY_SUB = { whatsapp: 'typing…', telegram: 'typing…', app: 'Working on it' };
+const BUNNY = '/_blob/b96ca2b2df1f9dbc9f9c8b840e872f5b';
+const BUNNY_HAPPY = '/_blob/0b2cf696e63eaeef9ae3e3917bb43095';
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.run = 0;
+    this.serial = 0;
+    this.nudge = 0;
+    this.sim = { items: [], typed: null, busy: false, press: false, clock: 52, phone: '', happy: false };
+    this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.kick = setTimeout(() => this.play(DEF.ch, DEF.task), 700);
+    this.startTilt();
+    this.loadGlass();
+  }
+  async loadGlass() {
+    try {
+      const React = await import('https://cdn.jsdelivr.net/npm/react@19.3.1/+esm');
+      const { createRoot } = await import('https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm');
+      const { Glass } = await import('https://cdn.jsdelivr.net/npm/glisse@0.6.0/+esm');
+      if (this.dead) return;
+      const mount = () => {
+        document.querySelectorAll('.pe .sim .lgm:not([data-lg]), .pe .hs-stack > .lgm:not([data-lg])').forEach((n) => {
+          n.setAttribute('data-lg', '');
+          createRoot(n).render(React.createElement(Glass, { style: { position: 'absolute', inset: 0, borderRadius: 'inherit' } }));
+        });
+      };
+      mount();
+      this.glassTimer = setInterval(mount, 400);
+    } catch (e) {}
+  }
+  wait(ms) {
+    return new Promise((r) => setTimeout(r, this.reduce ? 0 : ms));
+  }
+  paint(done) {
+    if (!this.dead) this.setState({ tick: ((this.state && this.state.tick) || 0) + 1 }, done);
+  }
+  glide(mutate) {
+    const track = document.querySelector('.pe .sim .i-track');
+    const before = track ? track.offsetHeight : 0;
+    let carry = 0;
+    if (track) { try { carry = new DOMMatrixReadOnly(getComputedStyle(track).transform).m42 || 0; } catch (e) {} }
+    mutate();
+    this.paint(() => {
+      const t = document.querySelector('.pe .sim .i-track');
+      if (!t || this.reduce) return;
+      const delta = t.offsetHeight - before + carry;
+      if (Math.abs(delta) < 0.5) return;
+      t.style.transition = 'none';
+      t.style.transform = 'translateY(' + delta + 'px)';
+      t.offsetHeight;
+      t.style.transition = 'transform 420ms cubic-bezier(.23,1,.32,1)';
+      t.style.transform = 'translateY(0)';
+    });
+  }
+  cur(key) {
+    return (this.state && this.state[key]) || DEF[key];
+  }
+  add(item, drops) {
+    item.key = ++this.serial;
+    item.at = Date.now();
+    this.glide(() => {
+      (drops || []).forEach((k) => this.drop(k));
+      this.sim.items.push(item);
+    });
+    return item;
+  }
+  drop(kind) {
+    this.sim.items = this.sim.items.filter((x) => x.kind !== kind);
+  }
+  cheer() {
+    this.sim.happy = true;
+    this.paint();
+    clearTimeout(this.cheerT);
+    this.cheerT = setTimeout(() => { this.sim.happy = false; this.paint(); }, 1800);
+  }
+  async play(app, task) {
+    const id = ++this.run;
+    const live = () => id === this.run && !this.dead;
+    const buttons = app === 'telegram' || app === 'app';
+    Object.assign(this.sim, { items: [], typed: null, busy: false, press: false, clock: 52, progress: 0 });
+    this.add({ kind: 'day' });
+    await this.wait(500);
+    const lines = LIVE[task];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (!live()) return;
+      if (l.me) {
+        const keys = this.sim.items.find((x) => x.kind === 'keys');
+        if (l.reply && keys) {
+          keys.hit = true; this.paint();
+          await this.wait(260);
+          keys.gone = true; this.paint();
+          await this.wait(200);
+          if (!live()) return;
+          this.glide(() => this.drop('keys'));
+        } else {
+          this.sim.typed = '';
+          for (const c of l.me) {
+            if (!live()) return;
+            this.sim.typed += c; this.paint();
+            await this.wait(34 + Math.random() * 46);
+          }
+          await this.wait(260);
+          if (!live()) return;
+          this.sim.press = true; this.paint();
+          await this.wait(130);
+          if (!live()) return;
+          this.sim.press = false;
+          this.sim.typed = null;
+          this.add({ kind: 'me', text: l.me, t: this.sim.clock }, ['delivered']);
+          if (app === 'imessage') {
+            await this.wait(380);
+            if (!live()) return;
+            this.add({ kind: 'delivered' });
+          }
+        }
+      } else {
+        if (app === 'imessage') this.add({ kind: 'dots' });
+        else { this.sim.busy = true; this.paint(); }
+        await this.wait(l.ask ? 1100 : 900);
+        if (!live()) return;
+        this.sim.busy = false;
+        const text = l.ask && !buttons ? l.them.replace('Place the order?', 'Reply yes to place the order.') : l.them;
+        this.add({ kind: 'them', text, t: this.sim.clock }, ['dots', 'delivered']);
+        if (l.ask && buttons) {
+          await this.wait(160);
+          if (!live()) return;
+          this.add({ kind: 'keys' });
+        }
+        if (l.done) this.cheer();
+        this.sim.clock += 1;
+      }
+      this.sim.progress = (i + 1) / lines.length;
+      this.paint();
+      await this.wait(l.me ? 520 : l.ask ? 1500 : 900);
+    }
+    if (this.reduce || (this.state && this.state.locked)) return;
+    await this.wait(3000);
+    if (!live() || (this.state && this.state.locked)) return;
+    const step = (k) => ORDER[k][(ORDER[k].indexOf(this.cur(k)) + 1) % ORDER[k].length];
+    const ch = step('ch');
+    this.switchTo(ch === ORDER.ch[0] ? { ch, task: step('task') } : { ch });
+  }
+  async switchTo(patch) {
+    const ch = patch.ch || this.cur('ch');
+    const task = patch.task || this.cur('task');
+    this.run += 1;
+    const ticket = this.run;
+    this.nudge = 5;
+    if (this.reduce) { this.setState(patch); this.play(ch, task); return; }
+    this.sim.phone = 'leaving'; this.paint();
+    await this.wait(220);
+    if (ticket !== this.run || this.dead) return;
+    this.sim.items = [];
+    this.sim.typed = null;
+    const tr = document.querySelector('.pe .sim .i-track');
+    if (tr) { tr.style.transition = 'none'; tr.style.transform = 'none'; }
+    this.sim.phone = 'entering';
+    this.setState(patch);
+    requestAnimationFrame(() => requestAnimationFrame(() => { this.sim.phone = ''; this.paint(); }));
+    this.play(ch, task);
+  }
+  pick(key, id) {
+    if (id === this.cur(key) && this.state && this.state.locked) return;
+    this.switchTo({ [key]: id, locked: true });
+  }
+  startTilt() {
+    if (this.reduce || !(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+    let tx = -14, ty = 6, x = -14, y = 6, vx = 0, vy = 0;
+    this.onMove = (e) => {
+      tx = -14 + (e.clientX / window.innerWidth - 0.5) * 16;
+      ty = 6 - (e.clientY / window.innerHeight - 0.5) * 9;
+    };
+    window.addEventListener('pointermove', this.onMove);
+    const tick = () => {
+      if (!this.phoneEl || !this.phoneEl.isConnected) {
+        this.phoneEl = document.querySelector('.pe .sim .ios');
+        if (this.phoneEl) this.phoneEl.style.transition = 'none';
+      }
+      const ax = (tx + this.nudge - x) * 0.06 - vx * 0.28;
+      const ay = (ty - y) * 0.06 - vy * 0.28;
+      vx += ax; vy += ay; x += vx; y += vy;
+      this.nudge *= 0.9;
+      if (this.phoneEl) {
+        this.phoneEl.style.setProperty('--ry', x.toFixed(2) + 'deg');
+        this.phoneEl.style.setProperty('--rx', y.toFixed(2) + 'deg');
+        this.phoneEl.style.setProperty('--gx', (50 + (x + 14) * 5).toFixed(1) + '%');
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  simVals(app) {
+    const sim = this.sim || { items: [], typed: null, busy: false, press: false, clock: 52, phone: '', happy: false };
+    const BUB = { imessage: 'imb', whatsapp: 'wab', telegram: 'tgb', app: 'ddb' };
+    const its = sim.items;
+    const items = its.map((it, i) => {
+      const pop = Date.now() - (it.at || 0) < 450 ? (it.key % 2 ? ' pa' : ' pb') : '';
+      const base = { key: String(it.key), text: '', dots: false, hasTm: false, ticks: false, keys: false, tm: '', hit: '', yes: '' };
+      if (it.kind === 'day') return { ...base, cls: ({ imessage: 'stamp', app: 'stamp', whatsapp: 'wa-day', telegram: 'tg-day' })[app] + pop, text: app === 'imessage' || app === 'app' ? 'Today 12:52 PM' : 'Today' };
+      if (it.kind === 'delivered') return { ...base, cls: 'im-delivered' + pop, text: 'Delivered' };
+      if (it.kind === 'dots') return { ...base, cls: 'imb them typing mt' + pop, dots: true };
+      if (it.kind === 'keys') return { ...base, cls: (app === 'telegram' ? 'tg-keys' : 'd-keys') + (it.gone ? ' gone' : '') + pop, keys: true, hit: it.hit ? 'hit' : '', yes: app === 'telegram' ? '✓ Place order' : 'Place order' };
+      const who = it.kind;
+      const prev = its[i - 1];
+      const next = its[i + 1];
+      const last = !next || next.kind !== who;
+      const mt = !prev || prev.kind !== who;
+      const hasTm = app === 'whatsapp' || app === 'telegram';
+      return { ...base, cls: BUB[app] + ' ' + who + (last ? ' last' : '') + (mt ? ' mt' : '') + pop, text: it.text, hasTm, tm: '12:' + String(Math.min(59, it.t)) + (app === 'whatsapp' ? ' PM' : ''), ticks: hasTm && who === 'me' };
+    });
+    const typing = sim.typed !== null;
+    const placeholder = ({ imessage: 'iMessage', telegram: 'Message', app: sim.busy ? "Add to what it's doing" : 'Ask Droid to do something', whatsapp: '' })[app];
+    return {
+      app,
+      isIm: app === 'imessage', isWa: app === 'whatsapp', isTg: app === 'telegram', isApp: app === 'app',
+      items,
+      typing,
+      idle: !typing,
+      fieldText: typing ? sim.typed : placeholder,
+      typedText: typing ? sim.typed : '',
+      fieldCls: typing ? 'typed' : '',
+      sendCls: sim.press ? 'pz' : '',
+      busy: sim.busy,
+      sub: sim.busy ? BUSY_SUB[app] : IDLE_SUB[app],
+      clock: '12:' + String(Math.min(59, sim.clock)),
+      phoneCls: sim.phone,
+      perchMood: sim.happy ? 'happy' : sim.busy ? 'working' : typing ? 'listen' : 'idle',
+      perchSize: 118,
+      progress: sim.progress || 0
+    };
+  }
+  componentWillUnmount() {
+    this.run += 1;
+    this.dead = true;
+    clearTimeout(this.kick);
+    clearInterval(this.glassTimer);
+    clearTimeout(this.cheerT);
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('pointermove', this.onMove);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const ch = s.ch || 'whatsapp';
+    const task = s.task || 'food';
+    const sv = this.simVals(ch);
+    const LABEL = { food: 'Order dinner', driver: 'Track the driver', music: 'Play focus music', habit: 'Remember a habit' };
+    return {
+      photo: this.props.photo || '',
+      grain: !this.props.photo,
+      bg: this.props.bg || '#52706a',
+      tone: this.props.tone || 'dark',
+      heroPos: this.props.pos || '50% 100%',
+      channels: [
+        ['whatsapp', 'WhatsApp', 'Through a Photon account', '/_blob/2b2586b9a1c3e1d689829b5c4bb1f099'],
+        ['imessage', 'iMessage', 'Through a Photon account', '/_blob/5cf0bc716a3a000befbf9f3191afa859'],
+        ['telegram', 'Telegram', 'Your own bot, two minutes', '/_blob/82e3ece9595f6751d14547c766e908d2'],
+        ['app', 'The Droid app', 'Nothing to set up', '/_blob/76a053a3dff7d6a7cd35900afef7e348']
+      ].map(([id, label, note, img]) => ({
+        label, note, img,
+        bg: 'transparent',
+        glyph: '',
+        on: String(id === ch),
+        cls: id === ch ? 'on' : '',
+        progress: id === ch ? String(sv.progress) : '0',
+        pick: () => this.pick('ch', id)
+      })),
+      tasks: [
+        ['food', 'Order dinner', 'Your usual, from Uber Eats', 'fi-food', '#FF8A00'],
+        ['driver', 'Track the driver', 'Checks in every 8 minutes', 'fi-pin', '#FF3B30'],
+        ['music', 'Play focus music', 'Spotify, at 40% volume', 'fi-music', '#22B357'],
+        ['habit', 'Remember a habit', 'Saved as a skill', 'fi-moon', '#8E5CF7']
+      ].map(([id, label, note, glyph, color]) => ({
+        label, note, glyph, color,
+        on: String(id === task),
+        cls: id === task ? 'on' : '',
+        pick: () => this.pick('task', id)
+      })),
+      ...sv,
+      phoneLabel: 'Droid in ' + ch + ': ' + LABEL[task]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -106,8 +106,7 @@ const BUBBLE = { imessage: 'imb', whatsapp: 'wab', telegram: 'tgb' };
 const heroPhone = document.querySelector('.hero-ios');
 const heroUI = heroPhone.querySelector('.ios-ui');
 const perch = document.querySelector('.mascot-perch');
-const perchImg = perch.querySelector('img');
-const perchSrc = perch.querySelector('source');
+const buddy = droidMascot(perch);
 const channelButtons = [...document.querySelectorAll('.channel')];
 const taskButtons = [...document.querySelectorAll('.task')];
 let channel = 'imessage';
@@ -135,17 +134,21 @@ function mount(app) {
   scroll.innerHTML = '<div class="i-track"></div>';
   return scroll.firstChild;
 }
-function push(track, node) {
+function shift(track, change) {
   const before = track.offsetHeight;
-  track.append(node);
-  const delta = track.offsetHeight - before;
-  if (reduce || !delta) return node;
+  const at = reduce ? 0 : new DOMMatrixReadOnly(getComputedStyle(track).transform).m42;
+  const out = change();
+  const delta = track.offsetHeight - before + at;
+  if (reduce || !delta) return out;
   track.style.transition = 'none';
   track.style.transform = `translateY(${delta}px)`;
   track.offsetHeight;
   track.style.transition = 'transform 420ms cubic-bezier(0.23, 1, 0.32, 1)';
   track.style.transform = 'translateY(0)';
-  return node;
+  return out;
+}
+function push(track, node) {
+  return shift(track, () => { track.append(node); return node; });
 }
 function bubbleFor(app, who, text, track) {
   const cls = BUBBLE[app];
@@ -194,11 +197,11 @@ function subtitle(app, text) {
   n.textContent = text;
   n.classList.remove('sub-swap'); n.offsetWidth; n.classList.add('sub-swap');
 }
-function cheer() {
-  perchImg.src = 'mascot/bunny-happy.png';
-  perchSrc.srcset = 'mascot/bunny-happy.webp';
-  perch.classList.remove('hop'); perch.offsetWidth; perch.classList.add('hop');
-  setTimeout(() => { perchImg.src = 'mascot/bunny-hello.png'; perchSrc.srcset = 'mascot/bunny-hello.webp'; }, 1800);
+let moodTimers = [];
+function feel(mood, ...then) {
+  moodTimers.forEach(clearTimeout);
+  buddy.set(mood);
+  moodTimers = then.map(([next, ms]) => setTimeout(() => buddy.set(next), ms));
 }
 
 async function play() {
@@ -223,26 +226,25 @@ async function play() {
         track.querySelector('.tg-keys')?.classList.add('gone');
         await wait(200);
         if (id !== run) return;
-        track.querySelector('.tg-keys')?.remove();
+        shift(track, () => track.querySelector('.tg-keys')?.remove());
       } else {
+        feel('listen');
         if (!(await typeInto(app, l.me, id))) return;
-        track.querySelector('.im-delivered')?.remove();
-        push(track, bubbleFor(app, 'me', l.me, track));
+        shift(track, () => { track.querySelector('.im-delivered')?.remove(); track.append(bubbleFor(app, 'me', l.me, track)); });
         if (app === 'imessage') { await wait(380); if (id !== run) return; push(track, el('div', 'im-delivered pop', 'Delivered')); }
       }
     } else {
       let dots;
+      feel('working');
       if (app === 'imessage') dots = push(track, el('div', 'imb them typing pop mt', '<i></i><i></i><i></i>'));
       else subtitle(app, 'typing…');
       await wait(l.ask ? 1100 : 900);
       if (id !== run) return;
-      dots?.remove();
       if (app !== 'imessage') subtitle(app, app === 'whatsapp' ? 'online' : 'bot');
-      track.querySelector('.im-delivered')?.remove();
       const text = l.ask && app !== 'telegram' ? l.them.replace('Place the order?', 'Reply yes to place the order.') : l.them;
-      push(track, bubbleFor(app, 'them', text, track));
+      shift(track, () => { dots?.remove(); track.querySelector('.im-delivered')?.remove(); track.append(bubbleFor(app, 'them', text, track)); });
       if (l.ask && app === 'telegram') { await wait(160); push(track, el('div', 'tg-keys', '<span>✓ Place order</span><span>Not now</span>')); }
-      if (l.done) cheer();
+      if (l.done) feel('happy', ['done', 1700], ['idle', 3600]); else feel('idle');
       clock++;
     }
     setRail((i + 1) / lines.length);
@@ -284,7 +286,7 @@ taskButtons.forEach((b) => b.addEventListener('click', () => {
 /* entrance: copy rises, the phone swings in and lands, Tap pops up and waves */
 function enter() {
   document.querySelectorAll('.hero .pre').forEach((n) => n.classList.remove('pre'));
-  setTimeout(() => { perch.classList.add('wave'); }, 1500);
+  setTimeout(() => feel('happy', ['idle', 1400]), 1500);
   setTimeout(startTilt, 1250);
 }
 requestAnimationFrame(() => requestAnimationFrame(enter));

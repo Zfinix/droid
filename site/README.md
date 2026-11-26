@@ -1,10 +1,10 @@
 # droid.withaster.dev
 
-The Droid website: a static site with no build step, served by Cloudflare Workers static assets.
+The Droid website: a static site served by Cloudflare Workers static assets. Only the landing page has a build step, and its output is committed here.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The landing page, with `styles.css`, `ios.css`, `sorbet.css` and `app.js` |
+| `index.html`, `landing.js`, `landing.css`, `a/` | The landing page. These are built from the design components in `design/landing/project/` by `node design/landing/build.mjs <folder of design uploads>`; edit the design files and rebuild, do not edit these by hand |
 | `setup/` | The setup link maker: builds a `/s#1.<payload>` link and its QR code in the browser |
 | `s/index.html` | Where a setup link (`/s#1.<payload>`) lands when Droid is not there to open it |
 | `privacy/` | What the app and the site send where |
@@ -12,10 +12,11 @@ The Droid website: a static site with no build step, served by Cloudflare Worker
 | `_redirects` | `/download` goes to `droid.apk` on the latest GitHub release |
 | `_headers` | Security headers, and a policy that blocks network requests on `/s/` and `/setup/` |
 | `qr.js`, `vendor/qrcode.js` | QR codes drawn in the page, with a pinned copy of qrcode-generator 1.4.4 (MIT) |
+| `mascot.js`, `mascot/prompt.riv`, `vendor/rive.js`, `vendor/rive.wasm` | The animated mascot beside the hero phone: a Rive file with a `Mood` state machine, played by a pinned copy of @rive-app/canvas-lite 2.49.3 (MIT). `vendor/rive_fallback.wasm` is the same runtime for older browsers. `docs/mascot/gen_riv.py` in the repo writes the Rive file |
 | `.well-known/assetlinks.json` | Lets Android verify the `https://droid.withaster.dev/s` app link for `dev.aster.probe` |
 | `robots.txt`, `sitemap.xml` | Keeps setup links out of search and lists the public pages |
 | `og.png`, `favicon.ico`, `apple-touch-icon.png` | Social card and icons |
-| `img/`, `mascot/`, `logos/` | Only the assets the pages use; mascots ship as WebP with a PNG fallback |
+| `img/`, `mascot/`, `logos/` | Only the assets the pages use; the still mascot poses ship as SVG |
 
 ## Run it locally
 
