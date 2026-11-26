@@ -3,6 +3,7 @@ package dev.aster.probe.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,11 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.aster.probe.Channel
 import dev.aster.probe.Env
-import dev.aster.probe.Lan
 import dev.aster.probe.Install
+import dev.aster.probe.Lan
 import dev.aster.probe.Models
 import dev.aster.probe.Onboarding
 import dev.aster.probe.Onboarding.Step
@@ -104,12 +108,10 @@ fun OnboardingScreen(
             .fillMaxSize()
             .background(Ink.ground)
             .safeDrawingPadding()
-            .imePadding()
-            .padding(horizontal = Gutter),
+            .imePadding(),
     ) {
         if (step != Step.WELCOME) {
-            BackRow(
-                title = title(step, inside),
+            TopBar(
                 onBack = {
                     when (inside) {
                         null -> onStep(Onboarding.previous(step))
@@ -117,19 +119,28 @@ fun OnboardingScreen(
                         else -> inside = null
                     }
                 },
-                modifier = Modifier.padding(top = 8.dp),
+                step = when {
+                    inside != null -> 0
+                    step == Step.BRAIN -> 1
+                    step == Step.PERMISSIONS -> 2
+                    else -> 0
+                },
             )
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (step == Step.WELCOME) 24.dp else Gutter),
         ) {
+            if (step != Step.WELCOME) {
+                Text(text = title(step, inside), style = Type.largeTitle, color = Ink.text, modifier = Modifier.padding(top = 4.dp))
+            }
             when (step) {
                 Step.WELCOME -> Welcome()
                 Step.BRAIN -> when (val at = inside) {
-                    null -> Brains(brain, busy, onFree, onOpen = { inside = it }, onScanCode = onScanCode)
+                    null -> Brains(busy, onFree, onOpen = { inside = it })
                     Inside.Computer -> Computer(servers, scanning, onWifi, onScanLan, onServer, onLink, onType = {
                         inside = Inside.Custom("http://")
                     })
@@ -159,18 +170,27 @@ fun OnboardingScreen(
             }
             Spacer(Modifier.height(16.dp))
         }
-        Column(Modifier.padding(top = 8.dp, bottom = Gutter)) {
+        Column(
+            modifier = Modifier.padding(start = if (step == Step.WELCOME) 24.dp else Gutter, end = if (step == Step.WELCOME) 24.dp else Gutter, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             when {
                 step == Step.WELCOME -> {
                     PrimaryButton(text = "Get started", onClick = { onStep(Step.BRAIN) })
                     QuietButton(text = "I have a setup code", onClick = onScanCode)
                 }
                 step == Step.BRAIN && inside == null -> {
-                    PrimaryButton(text = busy ?: "Use the free models", enabled = busy == null, onClick = onFree)
-                    if (brain != null) QuietButton(text = "Keep $brain", onClick = { onStep(Step.PERMISSIONS) })
+                    if (brain != null) QuietButton(text = "Keep my current model", onClick = { onStep(Step.PERMISSIONS) })
+                    QuietButton(text = "Scan a setup code", onClick = onScanCode)
                 }
-                step == Step.TALK && inside == null ->
-                    QuietButton(text = "Keep ${where(channel)}", onClick = { onStep(Step.PERMISSIONS) })
+                step == Step.TALK && inside == null -> {
+                    QuietButton(text = "Keep my current choice", onClick = { onStep(Step.PERMISSIONS) })
+                    QuietButton(text = "Only let my coding agents in", onClick = { onChannel(Channel.NONE, emptyMap()) })
+                }
+                step == Step.PERMISSIONS && !readiness.screen -> {
+                    PrimaryButton(text = "Open Accessibility settings", onClick = { onGrant(GrantId.SCREEN) })
+                    QuietButton(text = "Open App info", onClick = onAppInfo)
+                }
                 step == Step.PERMISSIONS -> PrimaryButton(
                     text = if (channel == Channel.NONE) "Finish" else "Start Droid",
                     onClick = onFinish,
@@ -197,67 +217,87 @@ private fun title(step: Step, inside: Inside?): String = when (inside) {
 
 @Composable
 private fun Prose(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, style = Type.body, color = Ink.dim, modifier = modifier.padding(top = 12.dp))
+    Text(text = text, style = Type.lede, color = Ink.dim, modifier = modifier.padding(top = 8.dp))
 }
 
 @Composable
 private fun Welcome() {
-    Lockup(Modifier.padding(top = 32.dp))
-    Text(
-        text = "An agent that uses your phone the way you do.",
-        style = MaterialTheme.typography.displaySmall,
-        color = Ink.text,
-        modifier = Modifier.padding(top = 48.dp),
-    )
-    Prose(
-        "Droid lets an AI agent see the screen, tap, type and open apps, so you can ask for things " +
-            "in plain words. It works with any model, including free ones and the one on your own computer.",
-        Modifier.padding(top = 8.dp),
-    )
-    Prose("Setup takes about two minutes, and none of it needs an account.")
-    if (!Install.supported()) {
-        Text(text = Install.UNSUPPORTED, style = Type.body, color = Ink.red, modifier = Modifier.padding(top = 12.dp))
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 72.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Mascot(Mood.IDLE, 108.dp)
+        Text(text = "Hi, I'm Droid.\nI use your apps for you.", style = Type.hero, color = Ink.text)
+        Text(
+            text = "Tell me what you need. I open the apps, tap, type, and come back when it's done.",
+            style = Type.lede,
+            color = Ink.dim,
+        )
+        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Promise(Glyph.shield, "Asks before it pays, sends or calls")
+            Promise(Glyph.stopCircle, "Stop it any time")
+            Promise(Glyph.sparkle, "Free to start, no account")
+        }
+        if (!Install.supported()) {
+            Text(text = Install.UNSUPPORTED, style = Type.body, color = Ink.red)
+        }
     }
 }
 
 @Composable
-private fun Brains(brain: String?, busy: String?, onFree: () -> Unit, onOpen: (Inside) -> Unit, onScanCode: () -> Unit) {
-    Prose("The model is what thinks. The free models are the quickest start, and you can change it any time.")
-    if (brain != null) {
-        Text(
-            text = "Now: $brain",
-            style = Type.secondary,
-            color = Ink.faint,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+private fun Promise(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { LineIcon(icon) }
+        Text(text = text, style = Type.rowTitle, color = Ink.text)
     }
-    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Door(
-            title = "Try it free",
-            badge = "NO ACCOUNT",
-            detail = "No sign-up and no key. About 200 requests an hour, around 10 tasks, which is plenty to try Droid.",
+}
+
+@Composable
+private fun Logo(id: Int, size: androidx.compose.ui.unit.Dp, tinted: Boolean = false) {
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(id),
+        contentDescription = null,
+        colorFilter = if (tinted) androidx.compose.ui.graphics.ColorFilter.tint(Ink.text) else null,
+        modifier = Modifier.size(size),
+    )
+}
+
+@Composable
+private fun Brains(busy: String?, onFree: () -> Unit, onOpen: (Inside) -> Unit) {
+    Prose("The model does the thinking. You can change it any time.", Modifier.padding(bottom = 18.dp))
+    TileStack {
+        PickDetail(
+            name = "Try it free",
+            detail = busy ?: "No account. The trial service keeps logs, so keep private apps out of it.",
             onClick = { if (busy == null) onFree() },
-        )
-        Text(
-            text = "The free models keep logs of what they are sent, so do not use them on screens with private " +
-                "information, such as banking or health apps.",
-            style = Type.secondary,
-            color = Ink.amber,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-        SectionLabel("OR", Modifier.padding(top = 14.dp))
-        Door(
-            title = "Use my computer's model",
-            detail = "Ollama or LM Studio on the same Wi-Fi. Private, free, and no limits.",
+        ) { Mascot(Mood.IDLE, 42.dp) }
+        PickDetail(
+            name = "My computer's model",
+            detail = "Ollama or LM Studio on the same Wi-Fi.",
             onClick = { onOpen(Inside.Computer) },
-        )
-        Door(
-            title = "Sign in or use a key",
-            detail = "OpenRouter, Google Gemini, NVIDIA and others, or any OpenAI-compatible address.",
+        ) { Logo(dev.aster.probe.R.drawable.logo_ollama, 26.dp, tinted = true) }
+        PickDetail(
+            name = "Use a key",
+            detail = "OpenRouter, Gemini, Claude and others.",
             onClick = { onOpen(Inside.Keys) },
-        )
+        ) { Logo(dev.aster.probe.R.drawable.logo_openrouter, 26.dp, tinted = true) }
     }
-    QuietButton(text = "Scan a setup code", onClick = onScanCode, modifier = Modifier.padding(top = 12.dp))
+}
+
+/** A [Pick] whose line under the name wraps, for a choice that needs a sentence to explain it. */
+@Composable
+private fun PickDetail(name: String, detail: String, badge: String? = null, onClick: () -> Unit, art: @Composable () -> Unit) {
+    Tile(onClick = onClick, minHeight = 76.dp) {
+        Box(Modifier.size(width = 40.dp, height = 48.dp), contentAlignment = Alignment.Center) { art() }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = name, style = Type.tileName, color = Ink.text)
+                badge?.let { Pill(it) }
+            }
+            Text(text = detail, style = Type.tileSub, color = Ink.dim)
+        }
+        Chevron()
+    }
 }
 
 @Composable
@@ -281,7 +321,7 @@ private fun Computer(
         else -> {
             Prose("Tap the model to use. Pick one that can use tools; bigger models follow instructions better.")
             servers.forEach { server ->
-                SectionLabel(server.name.uppercase(), Modifier.padding(top = 20.dp, bottom = 8.dp))
+                SectionLabel(server.name, Modifier.padding(top = 20.dp, bottom = 8.dp))
                 GroupCard {
                     if (server.models.isEmpty()) {
                         Text(
@@ -331,13 +371,13 @@ private fun NothingFound(onLink: (String) -> Unit) {
         "Nothing answered. Ollama and LM Studio only listen to their own computer until you let the " +
             "network in. Do this on the computer, then scan again.",
     )
-    SectionLabel("OLLAMA", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Ollama", Modifier.padding(top = 20.dp, bottom = 8.dp))
     CodeBlock(text = "OLLAMA_HOST=0.0.0.0 OLLAMA_CONTEXT_LENGTH=32768 ollama serve", onCopy = null)
     Prose(
         "Or in the Ollama app's settings, turn on Expose Ollama to the network. The longer context matters: " +
             "Droid's instructions alone fill Ollama's default.",
     )
-    SectionLabel("LM STUDIO", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("LM Studio", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Prose(
         "Open the Developer tab, start the server, and in its settings turn on Serve on Local Network. " +
             "Or run this in a terminal:",
@@ -373,7 +413,7 @@ private fun Keys(
     if (problem != null) {
         Text(text = problem, style = Type.secondary, color = Ink.red, modifier = Modifier.padding(top = 10.dp))
     }
-    SectionLabel("PASTE A KEY", Modifier.padding(top = 24.dp, bottom = 8.dp))
+    SectionLabel("Paste a key", Modifier.padding(top = 24.dp, bottom = 8.dp))
     GroupCard {
         short.forEachIndexed { i, provider ->
             SettingRow(
@@ -450,7 +490,7 @@ private fun Custom(start: String, busy: String?, problem: String?, onCustom: (St
         "Any server that speaks the OpenAI chat API: a router, a company gateway, or a model on your own " +
             "network. The address usually ends in /v1.",
     )
-    SectionLabel("ADDRESS", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Address", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = url, onValueChange = { url = it.trim() }, hint = "https://example.com/v1", uri = true)
     if (url.length > "https://".length && !allowed) {
         Text(
@@ -460,9 +500,9 @@ private fun Custom(start: String, busy: String?, problem: String?, onCustom: (St
             modifier = Modifier.padding(top = 8.dp),
         )
     }
-    SectionLabel("MODEL", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Model", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = model, onValueChange = { model = it.trim() }, hint = "The model's id, as the server lists it")
-    SectionLabel("KEY, IF IT NEEDS ONE", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Key, if it needs one", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = key, onValueChange = { key = it.trim() }, hint = "Leave empty if it needs none", secret = true)
     if (problem != null) {
         Text(text = problem, style = Type.secondary, color = Ink.red, modifier = Modifier.padding(top = 10.dp))
@@ -475,32 +515,26 @@ private fun Custom(start: String, busy: String?, problem: String?, onCustom: (St
 
 @Composable
 private fun Talk(channel: Channel, onOpen: (Inside) -> Unit, onChannel: (Channel, Map<String, String>) -> Unit) {
-    Prose("The chat in Droid works with nothing to set up. Pick another place only if you want to reach the phone from elsewhere.")
-    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Door(
-            title = "In this app",
-            badge = if (channel == Channel.APP) "NOW" else "SIMPLEST",
-            detail = "A chat inside Droid. Nothing else to set up.",
+    Prose("You can change this later in settings.", Modifier.padding(bottom = 18.dp))
+    TileStack {
+        PickDetail(
+            name = "In this app",
+            detail = "A chat inside Droid. Nothing to set up.",
+            badge = if (channel == Channel.APP) "Now" else null,
             onClick = { onChannel(Channel.APP, emptyMap()) },
-        )
-        Door(
-            title = "Telegram",
-            badge = if (channel == Channel.TELEGRAM) "NOW" else null,
-            detail = "Message the agent from any device through your own Telegram bot.",
+        ) { Mascot(Mood.IDLE, 42.dp) }
+        PickDetail(
+            name = "Telegram",
+            detail = "Message it from any device with your own bot.",
+            badge = if (channel == Channel.TELEGRAM) "Now" else null,
             onClick = { onOpen(Inside.Telegram) },
-        )
-        Door(
-            title = "iMessage or WhatsApp",
-            badge = if (channel == Channel.PHOTON) "NOW" else null,
-            detail = "Text the agent like a person, through a free Photon project.",
+        ) { Logo(dev.aster.probe.R.drawable.logo_telegram, 32.dp) }
+        PickDetail(
+            name = "WhatsApp or iMessage",
+            detail = "Text it like a person, through Photon.",
+            badge = if (channel == Channel.PHOTON) "Now" else null,
             onClick = { onOpen(Inside.Photon) },
-        )
-        Door(
-            title = "Nowhere, just let my agents in",
-            badge = if (channel == Channel.NONE) "NOW" else null,
-            detail = "No agent runs on the phone. Claude Code, Codex, Cursor and others drive it over MCP or ACP.",
-            onClick = { onChannel(Channel.NONE, emptyMap()) },
-        )
+        ) { Logo(dev.aster.probe.R.drawable.logo_whatsapp, 32.dp) }
     }
 }
 
@@ -513,9 +547,9 @@ private fun Telegram(onChannel: (Channel, Map<String, String>) -> Unit, onLink: 
         "In Telegram, message @BotFather, send /newbot, and paste the token it gives you here.",
     )
     QuietButton(text = "Open @BotFather", onClick = { onLink("https://t.me/BotFather") }, color = Ink.accent)
-    SectionLabel("BOT TOKEN", Modifier.padding(top = 12.dp, bottom = 8.dp))
+    SectionLabel("Bot token", Modifier.padding(top = 12.dp, bottom = 8.dp))
     Field(value = token, onValueChange = { token = it.trim() }, hint = "123456789:AA...", secret = true)
-    SectionLabel("YOUR TELEGRAM ID", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Your Telegram ID", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = users, onValueChange = { users = it.trim() }, hint = "Leave empty if you do not know it")
     Prose(
         "Once Droid starts, message your bot. Until your id is here it answers nobody, except to tell you " +
@@ -539,11 +573,11 @@ private fun Photon(onChannel: (Channel, Map<String, String>) -> Unit, onLink: (S
             "then paste its project key and project id here.",
     )
     QuietButton(text = "Open photon.codes", onClick = { onLink("https://photon.codes") }, color = Ink.accent)
-    SectionLabel("PROJECT KEY", Modifier.padding(top = 12.dp, bottom = 8.dp))
+    SectionLabel("Project key", Modifier.padding(top = 12.dp, bottom = 8.dp))
     Field(value = key, onValueChange = { key = it.trim() }, hint = "pho_sk_...", secret = true)
-    SectionLabel("PROJECT ID", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Project ID", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = project, onValueChange = { project = it.trim() }, hint = "pho_prj_...")
-    SectionLabel("WHO MAY TEXT IT", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Who may text it", Modifier.padding(top = 20.dp, bottom = 8.dp))
     Field(value = users, onValueChange = { users = it.trim() }, hint = "+447700900123, you@example.com")
     Prose("Phone numbers or emails, separated by commas. Anyone else is ignored.")
     Spacer(Modifier.height(16.dp))
@@ -572,61 +606,76 @@ private fun Permissions(
     var triedListener by remember { mutableStateOf(false) }
     Prose(
         if (readiness.screen) {
-            "Screen is on, so Droid can use the phone. Everything else here is optional."
+            "Droid can use your apps now. The rest is optional, and you can change it in settings."
         } else {
-            "This is the one switch Droid needs. Tap Screen, turn on Droid on the page that opens, then come back."
+            "This is how it uses your apps. Android calls it Accessibility."
         },
+        Modifier.padding(bottom = 16.dp),
     )
-    GroupCard(Modifier.padding(top = 20.dp)) {
-        Need(
-            label = "Screen",
-            detail = "Lets the agent see the screen, tap and scroll. Needed.",
-            on = readiness.screen,
-            onClick = { onGrant(GrantId.SCREEN) },
-        )
+    GroupCard {
+        Fact(Glyph.eye, "Reads what is on screen", "Only while it works on your task")
+        Fact(Glyph.hand, "Taps, types and scrolls", "The same way your thumb would")
+        Fact(Glyph.lock, "Keys stay on your phone", "Nothing is sent to us")
     }
-    if (!readiness.screen && readiness.restricted) RestrictedHelp("Screen", onAppInfo, Modifier.padding(top = 10.dp))
-    SectionLabel("WHERE YOU TALK", Modifier.padding(top = 24.dp, bottom = 8.dp))
+    if (!readiness.screen) {
+        Row(
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(Ink.accent.copy(alpha = 0.07f))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            LineIcon(Glyph.info, tint = Ink.accent)
+            Text(
+                text = "Switch greyed out? Tap it once, then open App info, the three dots, and Allow restricted settings.",
+                style = Type.secondary,
+                color = Ink.text,
+            )
+        }
+        return
+    }
+    SectionHead("Talk to it in")
     GroupCard {
         SettingRow(label = "Chat", value = where(channel), onClick = onTalk)
     }
-    SectionLabel("OPTIONAL", Modifier.padding(top = 24.dp, bottom = 8.dp))
+    SectionHead("Optional")
     GroupCard {
-        Need(
-            label = "Notify me",
-            detail = "Droid's questions and replies, while you are in another app.",
-            on = readiness.posting,
-            onClick = onPosting,
-        )
-        RowDivider()
-        Need(
-            label = "Keep running",
-            detail = "Stops the battery saver from pausing the agent when the screen is off.",
-            on = readiness.battery,
-            onClick = onBattery,
-        )
-        RowDivider()
-        Need(
-            label = "Keyboard",
-            detail = "Lets the agent type. Droid's keyboard has no keys, so switch back to yours to type yourself.",
-            on = readiness.keyboard,
-            onClick = { onGrant(GrantId.KEYBOARD) },
-        )
-        RowDivider()
-        Need(
-            label = "Read notifications",
-            detail = "Lets the agent read your notifications, to react to messages and alerts.",
-            on = readiness.listener,
-            onClick = {
-                triedListener = true
-                onGrant(GrantId.NOTIFICATIONS)
-            },
-        )
+        Need("Notify me", "Its questions and replies, while you are in another app", readiness.posting, onPosting)
+        Need("Keep running", "Stops the battery saver pausing it when the screen is off", readiness.battery, onBattery)
+        Need("Keyboard", "Lets it type. Its keyboard has no keys, so switch back to yours to type", readiness.keyboard) { onGrant(GrantId.KEYBOARD) }
+        Need("Read notifications", "Lets it react to messages and alerts", readiness.listener) {
+            triedListener = true
+            onGrant(GrantId.NOTIFICATIONS)
+        }
     }
     if (triedListener && !readiness.listener && readiness.restricted) {
         RestrictedHelp("Read notifications", onAppInfo, Modifier.padding(top = 10.dp))
     }
-    Prose("You can turn these on later from the home screen.")
+}
+
+@Composable
+private fun SectionHead(text: String) {
+    Text(text = text, style = Type.section, color = Ink.faint, modifier = Modifier.padding(start = 4.dp, top = 22.dp, bottom = 8.dp))
+}
+
+/** One thing screen access lets Droid do, said plainly with its icon. */
+@Composable
+private fun Fact(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { LineIcon(icon) }
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(text = title, style = Type.rowTitle, color = Ink.text)
+            Text(text = detail, style = Type.secondary, color = Ink.dim)
+        }
+    }
 }
 
 @Composable
@@ -635,21 +684,15 @@ private fun Need(label: String, detail: String, on: Boolean, onClick: () -> Unit
         modifier = Modifier
             .fillMaxWidth()
             .pressable(onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Dot(if (on) Ink.live else Ink.accent)
-        Column(Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium, color = Ink.text)
-            Text(text = detail, style = Type.secondary, color = Ink.dim, modifier = Modifier.padding(top = 2.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(text = label, style = Type.rowTitle, color = Ink.text)
+            Text(text = detail, style = Type.secondary, color = Ink.dim)
         }
-        Text(
-            text = if (on) "On" else "Off",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (on) Ink.dim else Ink.accent,
-        )
-        Chevron()
+        if (on) Badge("On", Ink.live) else Text(text = "Turn on", style = Type.body, color = Ink.accent)
     }
 }
 

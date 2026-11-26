@@ -21,7 +21,7 @@ fun ListItemRow(title: String, line2: String, line3: String, onClick: () -> Unit
         modifier = Modifier
             .fillMaxWidth()
             .pressable(onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 13.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

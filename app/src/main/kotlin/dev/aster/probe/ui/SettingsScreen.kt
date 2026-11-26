@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,6 +58,8 @@ data class EnvEntry(
 
 /** Where the page is: the list, one name, or the file itself. */
 private sealed interface View {
+    data object Main : View
+    data object Model : View
     data object List : View
     data class One(val name: String) : View
     data object New : View
@@ -84,32 +87,51 @@ fun SettingsScreen(
     onSetUp: () -> Unit,
     onDownload: () -> Unit,
     onBack: () -> Unit,
+    look: String,
+    onLook: (String) -> Unit,
+    grants: List<Grant>,
+    onGrant: (Grant) -> Unit,
+    talkIn: String,
+    onTalk: () -> Unit,
+    computers: Boolean,
+    posting: Boolean,
+    onPosting: () -> Unit,
+    onPrivacy: () -> Unit,
+    brain: String,
+    model: @Composable () -> Unit,
 ) {
-    var view by remember(editing) { mutableStateOf<View>(editing?.let { View.One(it) } ?: View.List) }
+    var view by remember(editing) { mutableStateOf<View>(editing?.let { View.One(it) } ?: View.Main) }
     val one = (view as? View.One)?.let { at -> entries.firstOrNull { it.name == at.name } }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
             .safeDrawingPadding()
-            .imePadding()
-            .padding(horizontal = Gutter),
+            .imePadding(),
     ) {
-        BackRow(
+        TopBar(
             title = when {
                 view is View.Whole -> ".env"
                 view is View.New -> "New value"
+                view is View.Model -> "Model"
+                view is View.List -> "Keys"
                 one != null -> one.label
                 else -> "Settings"
             },
-            onBack = { if (view is View.List || editing != null) onBack() else view = View.List },
-            modifier = Modifier.padding(top = 8.dp),
+            onBack = {
+                when {
+                    view is View.Main || editing != null -> onBack()
+                    view is View.List || view is View.Model -> view = View.Main
+                    else -> view = View.List
+                }
+            },
         )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Gutter),
         ) {
             when {
                 view is View.Whole -> Whole(
@@ -133,6 +155,28 @@ fun SettingsScreen(
                         if (editing != null) onBack() else view = View.List
                     },
                 )
+                view is View.Main -> Main(
+                    look = look,
+                    onLook = onLook,
+                    grants = grants,
+                    onGrant = onGrant,
+                    brain = brain,
+                    onModel = { view = View.Model },
+                    talkIn = talkIn,
+                    onTalk = onTalk,
+                    computers = computers,
+                    onConnect = onConnect,
+                    posting = posting,
+                    onPosting = onPosting,
+                    version = version,
+                    latest = latest,
+                    onDownload = onDownload,
+                    onPrivacy = onPrivacy,
+                    onKeys = { view = View.List },
+                    onScan = onScan,
+                    onSetUp = onSetUp,
+                )
+                view is View.Model -> Box(Modifier.padding(top = 6.dp)) { model() }
                 else -> {
                     Keys(
                         entries = entries,
@@ -140,24 +184,6 @@ fun SettingsScreen(
                         onAdd = { view = View.New },
                         onWhole = { view = View.Whole },
                     )
-                    SectionLabel("SETUP", Modifier.padding(top = 24.dp, bottom = 8.dp))
-                    GroupCard {
-                        SettingRow(label = "Connect a computer", value = "MCP, ACP, relay", onClick = onConnect)
-                        RowDivider()
-                        SettingRow(label = "Scan a setup code", value = "", onClick = onScan)
-                        RowDivider()
-                        SettingRow(label = "Set up again", value = "", onClick = onSetUp)
-                    }
-                    SectionLabel("ABOUT", Modifier.padding(top = 24.dp, bottom = 8.dp))
-                    GroupCard {
-                        ValueRow("Version") {
-                            Text(text = version.ifEmpty { "Unknown" }, style = Type.body, color = Ink.text)
-                        }
-                        if (latest != null) {
-                            RowDivider()
-                            SettingRow(label = "Version $latest is out", value = "Download", onClick = onDownload)
-                        }
-                    }
                 }
             }
             Spacer(Modifier.height(Gutter))
@@ -172,7 +198,7 @@ private fun Keys(
     onAdd: () -> Unit,
     onWhole: () -> Unit,
 ) {
-    SectionLabel("KEYS", Modifier.padding(top = 12.dp, bottom = 8.dp))
+    SectionLabel("Keys", Modifier.padding(top = 12.dp, bottom = 8.dp))
     GroupCard {
         entries.forEachIndexed { i, entry ->
             SettingRow(
@@ -192,7 +218,7 @@ private fun Keys(
             modifier = Modifier.padding(top = 8.dp),
         )
     }
-    SectionLabel("FILE", Modifier.padding(top = 24.dp, bottom = 8.dp))
+    SectionLabel("File", Modifier.padding(top = 24.dp, bottom = 8.dp))
     GroupCard {
         SettingRow(label = "Edit .env", value = "Text", onClick = onWhole)
     }
@@ -235,14 +261,14 @@ private fun NewValue(taken: List<String>, onSave: (String, String) -> Unit) {
     LaunchedEffect(Unit) { focus.requestFocus() }
     val clean = name.trim()
     val clash = clean.isNotEmpty() && taken.any { it.equals(clean, ignoreCase = true) }
-    SectionLabel("NAME", Modifier.padding(top = 12.dp, bottom = 8.dp))
+    SectionLabel("Name", Modifier.padding(top = 12.dp, bottom = 8.dp))
     CodeField(
         value = name,
         onValueChange = { typed -> name = typed.filterNot { it == '=' || it.isWhitespace() } },
         hint = "ANTHROPIC_API_KEY",
         modifier = Modifier.focusRequester(focus),
     )
-    SectionLabel("VALUE", Modifier.padding(top = 20.dp, bottom = 8.dp))
+    SectionLabel("Value", Modifier.padding(top = 20.dp, bottom = 8.dp))
     CodeField(
         value = value,
         onValueChange = { value = it.replace("\n", "") },
@@ -472,4 +498,91 @@ private fun shown(entry: EnvEntry): String = when {
     !entry.secret -> entry.value
     entry.value.length <= 4 -> "••••"
     else -> "••••" + entry.value.takeLast(4)
+}
+
+/** The design's settings: appearance, what Droid runs on, what it may do, and about. */
+@Composable
+private fun Main(
+    look: String,
+    onLook: (String) -> Unit,
+    grants: List<Grant>,
+    onGrant: (Grant) -> Unit,
+    brain: String,
+    onModel: () -> Unit,
+    talkIn: String,
+    onTalk: () -> Unit,
+    computers: Boolean,
+    onConnect: () -> Unit,
+    posting: Boolean,
+    onPosting: () -> Unit,
+    version: String,
+    latest: String?,
+    onDownload: () -> Unit,
+    onPrivacy: () -> Unit,
+    onKeys: () -> Unit,
+    onScan: () -> Unit,
+    onSetUp: () -> Unit,
+) {
+    Group("Appearance", top = 6.dp)
+    Segmented(listOf("System", "Light", "Dark"), look, onLook)
+    Group("Droid")
+    GroupCard {
+        SettingRow(label = "Model", value = brain, onClick = onModel)
+        SettingRow(label = "Talk to it in", value = talkIn, onClick = onTalk)
+        grants.filter { it.id != GrantId.NOTIFICATIONS }.forEach { grant ->
+            GrantLine(if (grant.id == GrantId.SCREEN) "Screen access" else grant.label, grant) { onGrant(grant) }
+        }
+        SettingRow(label = "Computers", value = if (computers) "On" else "Off", onClick = onConnect)
+    }
+    Group("Alerts")
+    GroupCard {
+        ToggleRow(label = "Notify me", detail = null, on = posting, onChange = { onPosting() })
+        grants.firstOrNull { it.id == GrantId.NOTIFICATIONS }?.let { grant ->
+            ToggleRow(label = "Read notifications", detail = null, on = grant.on, onChange = { onGrant(grant) })
+        }
+    }
+    Group("About")
+    GroupCard {
+        ValueRow("Version") { Text(text = version.ifEmpty { "Unknown" }, style = Type.body, color = Ink.faint) }
+        if (latest != null) SettingRow(label = "Version $latest is out", value = "Download", onClick = onDownload)
+        SettingRow(label = "Privacy", value = "", onClick = onPrivacy)
+    }
+    Group("Advanced")
+    GroupCard {
+        SettingRow(label = "Keys", value = "", onClick = onKeys)
+        SettingRow(label = "Scan a setup code", value = "", onClick = onScan)
+        SettingRow(label = "Set up again", value = "", onClick = onSetUp)
+    }
+}
+
+/** A group's name above it, small and grey, the way the design labels every card. */
+@Composable
+private fun Group(name: String, top: androidx.compose.ui.unit.Dp = 22.dp) {
+    Text(
+        text = name,
+        style = Type.section,
+        color = Ink.faint,
+        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = top, bottom = 8.dp),
+    )
+}
+
+/** A permission as a settings row: a green On when granted, a blue way to turn it on when not. */
+@Composable
+private fun GrantLine(label: String, grant: Grant, onOpen: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 52.dp)
+            .pressable(onOpen)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = Type.rowTitle, color = Ink.text, modifier = Modifier.weight(1f))
+        if (grant.on) {
+            Badge("On", Ink.live)
+        } else {
+            Text(text = "Turn on", style = Type.body, color = Ink.accent)
+            Chevron()
+        }
+    }
 }

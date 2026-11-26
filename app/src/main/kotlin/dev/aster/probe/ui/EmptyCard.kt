@@ -14,7 +14,7 @@ fun EmptyCard(text: String, modifier: Modifier = Modifier) {
             text = text,
             color = Ink.faint,
             style = Type.secondary,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 20.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
         )
     }
 }

@@ -2,7 +2,6 @@ package dev.aster.probe.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,14 +31,13 @@ fun AgentButton(running: Boolean, onToggle: () -> Unit, modifier: Modifier = Mod
             .height(56.dp)
             .clip(shape)
             .background(fill)
-            .then(if (running) Modifier.border(1.dp, Ink.line, shape) else Modifier)
             .pressable(onToggle),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = if (running) "Stop the agent" else "Start the agent",
             style = Type.button,
-            color = if (running) Ink.text else Ink.ground,
+            color = if (running) Ink.red else Ink.onAccent,
         )
     }
 }

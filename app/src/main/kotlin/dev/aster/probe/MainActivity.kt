@@ -44,6 +44,11 @@ import dev.aster.probe.ui.SettingsScreen
 import dev.aster.probe.ui.Grant
 import dev.aster.probe.ui.GrantId
 import dev.aster.probe.ui.HistoryScreen
+import dev.aster.probe.ui.HomeTask
+import dev.aster.probe.ui.Ink
+import dev.aster.probe.ui.Look
+import dev.aster.probe.ui.ModelPicker
+import dev.aster.probe.ui.Mood
 import dev.aster.probe.ui.ProbeScreen
 import dev.aster.probe.ui.SkillFile
 import dev.aster.probe.ui.skillMeta
@@ -120,11 +125,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The screen is dark whatever the system theme is, so ask for light
-        // status icons; the default follows the system and hides them on black.
+        Look.choice = getSharedPreferences("look", MODE_PRIVATE).getString("choice", "System") ?: "System"
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         // Each opening of the app starts a clean feed; the transcripts hold the past.
         ActivityLog.clear(null)
@@ -148,30 +152,21 @@ class MainActivity : ComponentActivity() {
         handle(intent)
         setContent {
             AsterTheme {
+                val dark = Ink.palette.dark
+                LaunchedEffect(dark) {
+                    val clear = android.graphics.Color.TRANSPARENT
+                    val bars = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+                    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                }
                 BackHandler(enabled = page != Page.Home || reading != null || viewing != null) { back() }
                 SideEffect { Chat.seen(resumed && page == Page.Chat) }
                 LaunchedEffect(page, Chat.open) { if (page == Page.Chat && Chat.open) Chat.warm() }
                 when (val current = page) {
                     Page.Home -> ProbeScreen(
+                        tasks = homeTasks(),
                         running = AsterAgentService.live,
-                        grants = grants,
-                        entries = entries,
-                        chosen = chosen,
-                        providers = providers,
-                        providerKeys = providerKeys,
-                        model = model,
-                        models = models,
-                        effort = effort,
-                        loadingModels = loadingModels,
-                        onGrant = ::grant,
-                        onProvider = ::chooseProvider,
-                        onModel = ::chooseModel,
-                        onEffort = ::chooseEffort,
                         onToggle = ::toggle,
-                        restricted = restricted,
-                        onAppInfo = { open(Permissions.appInfo(this)) },
-                        onChat = { page = Page.Chat },
-                        onConnect = { openConnect(Page.Home) },
+                        onAsk = { page = Page.Chat },
                         onHistory = ::openHistory,
                         onSettings = { openSettings(Page.Home, null) },
                     )
@@ -216,6 +211,39 @@ class MainActivity : ComponentActivity() {
                         onSetUp = ::setUpAgain,
                         onDownload = { openLink(Update.PAGE) },
                         onBack = ::back,
+                        look = Look.choice,
+                        onLook = ::chooseLook,
+                        grants = grants,
+                        onGrant = ::grant,
+                        talkIn = when (channel) {
+                            Channel.APP -> "This app"
+                            Channel.TELEGRAM -> "Telegram"
+                            Channel.PHOTON -> "WhatsApp or iMessage"
+                            Channel.NONE -> "Coding agents only"
+                        },
+                        onTalk = {
+                            step = Onboarding.Step.TALK
+                            page = Page.Onboarding
+                        },
+                        computers = reach.mcpToken != null || reach.acpToken != null || reach.relay,
+                        posting = posting,
+                        onPosting = ::askPosting,
+                        onPrivacy = { openLink("https://droid.withaster.dev/privacy") },
+                        brain = if (Models.picked(this)) Models.pretty(model) else "Not set",
+                        model = {
+                            ModelPicker(
+                                provider = chosen,
+                                providers = providers,
+                                keys = providerKeys,
+                                model = model,
+                                models = models,
+                                loadingModels = loadingModels,
+                                onProvider = ::chooseProvider,
+                                onModel = ::chooseModel,
+                                effort = effort,
+                                onEffort = ::chooseEffort,
+                            )
+                        },
                     )
                     Page.Onboarding -> OnboardingScreen(
                         step = step,
@@ -340,6 +368,7 @@ class MainActivity : ComponentActivity() {
         resumed = true
         registerReceiver(onChange, IntentFilter(ActivityLog.CHANGED), Context.RECEIVER_NOT_EXPORTED)
         refresh()
+        if (page == Page.Home) loadSessions()
     }
 
     override fun onPause() {
@@ -380,6 +409,48 @@ class MainActivity : ComponentActivity() {
         page = Page.History
         loadSessions()
     }
+
+    /** The home screen's tiles: what needs a yes first, then the live chat, then the latest finished runs. */
+    private fun homeTasks(): List<HomeTask> {
+        val tasks = mutableListOf<HomeTask>()
+        grants.firstOrNull { it.id == GrantId.SCREEN && !it.on }?.let { screen ->
+            tasks += HomeTask("screen", Mood.NEEDS_YOU, "Screen access is off", "Droid needs it to use your apps", "", "Needs you") { grant(screen) }
+        }
+        val said = Chat.items.filterIsInstance<Chat.Said>()
+        if (said.isNotEmpty()) {
+            val ask = Chat.items.lastOrNull { it is Chat.Ask && it.chosen == null } as Chat.Ask?
+            val reply = said.lastOrNull { it.agent }?.text?.let(::oneLine)
+            val asked = said.firstOrNull { !it.agent }?.text?.let(::oneLine)
+            tasks += HomeTask(
+                key = "chat",
+                mood = when {
+                    ask != null -> Mood.NEEDS_YOU
+                    Chat.busy -> Mood.WORKING
+                    else -> Mood.DONE
+                },
+                name = Chat.title ?: asked ?: "Chat",
+                sub = ask?.title ?: if (Chat.busy) "Working on it" else reply,
+                time = if (ask != null || Chat.busy) "now" else "",
+                pill = if (ask != null) "Needs you" else null,
+            ) { page = Page.Chat }
+        }
+        sessions.filter { it.label != Chat.title }.take(4).forEach { run ->
+            tasks += HomeTask(
+                key = run.id,
+                mood = if (run.errors > 0) Mood.OOPS else Mood.DONE,
+                name = oneLine(run.label),
+                sub = if (run.calls > 0) "${run.calls} steps" else run.model?.let(Models::pretty),
+                time = ago(run.lastAt),
+                pill = null,
+            ) {
+                openHistory()
+                openSession(run)
+            }
+        }
+        return tasks
+    }
+
+    private fun oneLine(text: String) = text.lineSequence().map { it.trim().trimStart('#', '*', '-', '>', ' ') }.firstOrNull { it.isNotEmpty() }.orEmpty()
 
     private fun openSession(session: Session) {
         sessionLines = linesById[session.id]
@@ -778,6 +849,11 @@ class MainActivity : ComponentActivity() {
             askedCamera = true
             Permissions.request(this, listOf(Manifest.permission.CAMERA), Permissions.CAMERA)
         }
+    }
+
+    private fun chooseLook(choice: String) {
+        Look.choice = choice
+        getSharedPreferences("look", MODE_PRIVATE).edit().putString("choice", choice).apply()
     }
 
     private fun openSettings(from: Page, editing: String?) {

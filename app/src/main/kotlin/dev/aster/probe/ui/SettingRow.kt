@@ -19,11 +19,11 @@ fun SettingRow(label: String, value: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .pressable(onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 16.dp, vertical = 15.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = Ink.dim)
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = Ink.text)
         Row(
             modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -32,7 +32,7 @@ fun SettingRow(label: String, value: String, onClick: () -> Unit) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Ink.text,
+                color = Ink.faint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),

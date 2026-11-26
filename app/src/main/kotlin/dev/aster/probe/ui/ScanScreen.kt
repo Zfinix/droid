@@ -87,7 +87,7 @@ fun ScanScreen(camera: Boolean, problem: String?, onCode: (String) -> Unit, onCa
             if (problem != null) {
                 Text(text = problem, style = Type.secondary, color = Ink.red, modifier = Modifier.padding(top = 10.dp))
             }
-            SectionLabel("OR PASTE THE LINK", Modifier.padding(top = 24.dp, bottom = 8.dp))
+            SectionLabel("Or paste the link", Modifier.padding(top = 24.dp, bottom = 8.dp))
             Field(
                 value = pasted,
                 onValueChange = { pasted = it.trim() },

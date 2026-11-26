@@ -16,11 +16,11 @@ fun ValueRow(label: String, value: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 15.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = Type.secondary, color = Ink.dim)
+        Text(text = label, style = Type.body, color = Ink.text)
         value()
     }
 }

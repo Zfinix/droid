@@ -20,7 +20,7 @@ fun BackRow(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -29,7 +29,7 @@ fun BackRow(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .pressable(onBack),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Glyph.back, contentDescription = "Back", tint = Ink.dim, modifier = Modifier.size(18.dp))
+            Icon(Glyph.back, contentDescription = "Back", tint = Ink.text, modifier = Modifier.size(20.dp))
         }
         Text(
             text = title,

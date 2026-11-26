@@ -1,7 +1,6 @@
 package dev.aster.probe.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,159 +12,115 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import dev.aster.probe.ActivityLog
 
-private val FeedHeight = 520.dp
-private val EmptyFeedHeight = 220.dp
+/** Something Droid is doing or did, as the home screen lists it: its face says how it went. */
+data class HomeTask(
+    val key: String,
+    val mood: Mood,
+    val name: String,
+    val sub: String?,
+    val time: String,
+    val pill: String?,
+    val onOpen: () -> Unit,
+)
 
-/** What is granted, what the agent is doing, and the one control that matters. */
+/** What Droid is doing, newest first, the switch that runs it, and a box to ask it for more. */
 @Composable
 fun ProbeScreen(
+    tasks: List<HomeTask>,
     running: Boolean,
-    grants: List<Grant>,
-    entries: List<ActivityLog.Entry>,
-    chosen: dev.aster.probe.Models.Provider?,
-    providers: List<dev.aster.probe.Models.Provider>,
-    providerKeys: Set<String>,
-    model: String,
-    models: List<dev.aster.probe.Models.Model>,
-    effort: String,
-    loadingModels: Boolean,
-    onGrant: (Grant) -> Unit,
-    onProvider: (dev.aster.probe.Models.Provider) -> Unit,
-    onModel: (String) -> Unit,
-    onEffort: (String) -> Unit,
     onToggle: () -> Unit,
-    restricted: Boolean,
-    onAppInfo: () -> Unit,
-    onChat: () -> Unit,
-    onConnect: () -> Unit,
+    onAsk: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    var tried by remember { mutableStateOf(emptySet<GrantId>()) }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
-            .safeDrawingPadding()
-            .padding(horizontal = Gutter),
+            .safeDrawingPadding(),
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .padding(start = 20.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = "Droid", style = Type.largeTitle, color = Ink.text)
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(44.dp).clip(CircleShape).pressable(onSettings), contentAlignment = Alignment.Center) {
+                LineIcon(Glyph.sliders, size = 22.dp)
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp),
         ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 20.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Lockup()
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AgentStatus(running = running)
-                Box(
-                    modifier = Modifier.size(48.dp).pressable(onSettings),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Glyph.settings,
-                        contentDescription = "Settings",
-                        tint = Ink.dim,
-                        modifier = Modifier.size(18.dp),
+            TileStack {
+                if (tasks.isEmpty()) {
+                    Tile(onClick = onAsk) {
+                        Mascot(if (running) Mood.IDLE else Mood.SLEEP, 42.dp)
+                        TileText(
+                            name = if (running) "Nothing yet" else "Droid is resting",
+                            sub = if (running) "Ask it to do something below" else "Turn it on, then ask it anything",
+                        )
+                    }
+                }
+                tasks.forEach { task ->
+                    Tile(onClick = task.onOpen) {
+                        Mascot(task.mood, 42.dp)
+                        TileText(task.name, task.sub) { task.pill?.let { Pill(it) } }
+                        if (task.time.isNotEmpty()) {
+                            Text(
+                                text = task.time,
+                                style = Type.tileTime,
+                                color = Ink.faint,
+                                modifier = Modifier.align(Alignment.Top).padding(top = 3.dp),
+                            )
+                        }
+                    }
+                }
+                Tile(onClick = onHistory) {
+                    IconSlot(Glyph.clock)
+                    Text(text = "Everything it has done", style = Type.tileName, color = Ink.text, modifier = Modifier.weight(1f))
+                    Chevron()
+                }
+                Tile(onClick = onToggle) {
+                    IconSlot(Glyph.power)
+                    Text(
+                        text = if (running) "Droid is on" else "Droid is off",
+                        style = Type.tileName,
+                        color = Ink.text,
+                        modifier = Modifier.weight(1f),
                     )
+                    Toggle(running)
                 }
             }
         }
-        SectionLabel("PERMISSIONS", Modifier.padding(top = 24.dp))
-        GroupCard(Modifier.padding(top = 8.dp)) {
-            grants.forEachIndexed { i, grant ->
-                GrantRow(grant) {
-                    tried = tried + it.id
-                    onGrant(it)
-                }
-                if (i < grants.lastIndex) RowDivider()
-            }
-        }
-        val screen = grants.firstOrNull { it.id == GrantId.SCREEN }
-        if (screen != null && !screen.on) {
-            Text(
-                text = "${screen.label} is off. The agent ${screen.need}. Tap ${screen.label} to turn it on.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Ink.dim,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        val blocked = grants.filter { grant ->
-            !grant.on && grant.id != GrantId.KEYBOARD && (grant.id == GrantId.SCREEN || grant.id in tried)
-        }
-        if (restricted && blocked.isNotEmpty()) {
-            RestrictedHelp(blocked.joinToString(" or ") { it.label }, onAppInfo, Modifier.padding(top = 10.dp))
-        }
-        SectionLabel("AGENT", Modifier.padding(top = 24.dp))
-        ModelPicker(
-            provider = chosen,
-            providers = providers,
-            keys = providerKeys,
-            model = model,
-            models = models,
-            loadingModels = loadingModels,
-            onProvider = onProvider,
-            onModel = onModel,
-            effort = effort,
-            onEffort = onEffort,
-            modifier = Modifier.padding(top = 8.dp),
+        AskBox(
+            hint = "Ask Droid to do something",
+            onClick = onAsk,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),
         )
-        SectionLabel("CHAT", Modifier.padding(top = 24.dp))
-        GroupCard(Modifier.padding(top = 8.dp)) {
-            SettingRow(label = "Chat", value = "Talk to the agent here", onClick = onChat)
-            RowDivider()
-            SettingRow(label = "Computers", value = "Connect a computer", onClick = onConnect)
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            SectionLabel("ACTIVITY")
-            Row(
-                modifier = Modifier.pressable(onHistory),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SectionLabel("HISTORY")
-                Chevron()
-            }
-        }
-        ActivityFeed(
-            entries = entries,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(if (entries.isEmpty()) EmptyFeedHeight else FeedHeight)
-                .padding(top = 8.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        }
-        AgentButton(running = running, onToggle = onToggle, modifier = Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(Gutter))
+    }
+}
+
+/** A line icon centred where a tile's mascot would sit, so text in every tile lines up. */
+@Composable
+private fun IconSlot(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+        LineIcon(icon, size = 20.dp)
     }
 }

@@ -1,7 +1,6 @@
 package dev.aster.probe.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,17 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-val CardShape = RoundedCornerShape(12.dp)
+val CardShape = RoundedCornerShape(16.dp)
+val GroupShape = RoundedCornerShape(20.dp)
 
-/** Rows that belong together share one outline, the way a settings screen groups them. */
+/** Rows that belong together share one soft grey panel, the way a settings screen groups them. */
 @Composable
 fun GroupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(Ink.surface)
-            .border(1.dp, Ink.line, CardShape),
+            .clip(GroupShape)
+            .background(Ink.surface),
         content = content,
     )
 }

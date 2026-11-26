@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = Type.label,
-        color = Ink.faint,
+        style = Type.section,
+        color = Ink.dim,
         modifier = modifier,
     )
 }

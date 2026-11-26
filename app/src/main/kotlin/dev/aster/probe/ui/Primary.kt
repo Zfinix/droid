@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** The one thing a step wants pressed. Greyed rather than hidden while it cannot be, so the way on stays in view. */
@@ -20,13 +21,13 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(50.dp)
             .clip(shape)
-            .background(if (enabled) Ink.accent else Ink.line)
+            .background(if (enabled) Ink.accent else Ink.surface)
             .pressable { if (enabled) onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = Type.button, color = if (enabled) Ink.ground else Ink.faint)
+        Text(text = text, style = Type.button, color = if (enabled) Ink.onAccent else Ink.faint)
     }
 }
 
@@ -40,6 +41,6 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .pressable(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = Type.button, color = color)
+        Text(text = text, style = Type.button, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

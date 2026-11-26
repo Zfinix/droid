@@ -1,10 +1,8 @@
 package dev.aster.probe.ui
 
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
 
+/** Rows in a group are told apart by their spacing, never by a line. */
 @Composable
 fun RowDivider() {
-    HorizontalDivider(color = Ink.line, thickness = 1.dp)
 }

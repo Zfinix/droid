@@ -80,7 +80,7 @@ fun ConnectScreen(
         ) {
             Waiting(pending, onAnswer, Modifier.padding(top = 12.dp))
             OneCommand(reach, onBoth, onCopy)
-            SectionLabel("NEARBY", Modifier.padding(top = 28.dp, bottom = 8.dp))
+            SectionLabel("Nearby", Modifier.padding(top = 28.dp, bottom = 8.dp))
             GroupCard {
                 ToggleRow(
                     label = "Agents (MCP)",
@@ -120,7 +120,7 @@ fun ConnectScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
             if (reach.mcpToken != null || reach.acpToken != null) Snippets(reach, onCopy)
-            SectionLabel("FROM ANYWHERE", Modifier.padding(top = 28.dp, bottom = 8.dp))
+            SectionLabel("From anywhere", Modifier.padding(top = 28.dp, bottom = 8.dp))
             GroupCard {
                 ToggleRow(
                     label = "Reach from anywhere",
@@ -207,7 +207,7 @@ fun Waiting(pending: List<RelayStatus.Pending>, onAnswer: (String, Boolean) -> U
  */
 @Composable
 private fun OneCommand(reach: Reachable, onBoth: () -> Unit, onCopy: (String, String, Boolean) -> Unit) {
-    SectionLabel("QUICKEST", Modifier.padding(top = 12.dp, bottom = 8.dp))
+    SectionLabel("Quickest", Modifier.padding(top = 12.dp, bottom = 8.dp))
     if (reach.mcpToken == null && reach.acpToken == null) {
         Text(
             text = "Let computers in, then run one command on the computer. It needs Node.js there.",
@@ -265,7 +265,7 @@ private fun Snippets(reach: Reachable, onCopy: (String, String, Boolean) -> Unit
     val host = if (reach.wifi) reach.address ?: LOOPBACK else LOOPBACK
     val mcpUrl = "http://$host:${reach.mcpPort}/mcp"
     val acpUrl = "ws://$host:${reach.acpPort}/acp"
-    SectionLabel("PASTE INTO YOUR COMPUTER", Modifier.padding(top = 24.dp, bottom = 8.dp))
+    SectionLabel("Paste into your computer", Modifier.padding(top = 24.dp, bottom = 8.dp))
     FilterChips(
         options = Client.entries.map { it.label },
         chosen = client.label,

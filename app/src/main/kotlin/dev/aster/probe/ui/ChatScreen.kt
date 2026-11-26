@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,11 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.aster.probe.Chat
+import dev.aster.probe.Entry
 
 /** Consecutive tool calls share one card, as they do in a session log; everything else stands alone. */
 private sealed interface Shown {
@@ -104,22 +110,47 @@ fun ChatScreen(
             .safeDrawingPadding()
             .imePadding(),
     ) {
+        val waiting = items.any { it is Chat.Ask && it.chosen == null }
+        val mood = when {
+            !running || off != null -> Mood.SLEEP
+            waiting -> Mood.NEEDS_YOU
+            busy || starting -> Mood.WORKING
+            else -> Mood.IDLE
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Gutter, end = Gutter, top = 8.dp),
+                .height(60.dp)
+                .padding(start = 4.dp, end = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BackRow(title = title ?: "Chat", onBack = onBack, modifier = Modifier.weight(1f))
-            if (items.isNotEmpty() && !busy) {
+            Box(Modifier.size(44.dp).clip(CircleShape).pressable(onBack), contentAlignment = Alignment.Center) {
+                Icon(Glyph.back, contentDescription = "Back", tint = Ink.text, modifier = Modifier.size(24.dp))
+            }
+            Mascot(mood, 34.dp)
+            Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                Text(text = "Droid", style = Type.rowTitle.copy(fontWeight = FontWeight(600)), color = Ink.text)
                 Text(
-                    text = "New chat",
-                    style = Type.label,
-                    color = Ink.dim,
-                    modifier = Modifier
-                        .pressable(onFresh)
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                    text = when {
+                        mood == Mood.SLEEP -> "Not running"
+                        waiting -> listOfNotNull(title, "needs you").joinToString(", ")
+                        busy || starting -> title ?: "Working on it"
+                        else -> "Running on your phone"
+                    },
+                    style = Type.secondary.copy(fontSize = 12.sp),
+                    color = when (mood) {
+                        Mood.NEEDS_YOU -> Ink.amber
+                        Mood.IDLE -> Ink.live
+                        else -> Ink.dim
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+            }
+            when {
+                busy -> SmallButton("Stop", Ink.red, onStop)
+                items.isNotEmpty() -> SmallButton("New chat", Ink.text, onFresh)
             }
         }
         Box(
@@ -130,8 +161,8 @@ fun ChatScreen(
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 12.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(shown.size) { i ->
                     when (val row = shown[i]) {
@@ -143,9 +174,9 @@ fun ChatScreen(
                     item {
                         Text(
                             text = if (starting) "Starting the agent" else "Thinking",
-                            style = Type.label,
+                            style = Type.secondary,
                             color = Ink.faint,
-                            modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                         )
                     }
                 }
@@ -211,15 +242,19 @@ fun ChatScreen(
 /** One line above the composer that says what is missing and is itself the way to fix it. */
 @Composable
 private fun Banner(text: String, onClick: () -> Unit) {
-    Text(
-        text = text,
-        style = Type.secondary,
-        color = Ink.amber,
+    Row(
         modifier = Modifier
+            .padding(horizontal = 12.dp, vertical = 4.dp)
             .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Ink.accent.copy(alpha = 0.07f))
             .pressable(onClick)
-            .padding(horizontal = Gutter, vertical = 8.dp),
-    )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Glyph.info, contentDescription = null, tint = Ink.accent, modifier = Modifier.size(18.dp))
+        Text(text = text, style = Type.secondary, color = Ink.text)
+    }
 }
 
 /** Things to ask on day one, so an empty chat is one tap from a first task. */
@@ -229,20 +264,20 @@ val StarterPrompts = listOf(
     "Set an alarm for 7:30 tomorrow",
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Starters(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StarterPrompts.forEach { prompt ->
             Text(
                 text = prompt,
-                style = Type.body,
-                color = Ink.text,
+                style = Type.secondary.copy(fontWeight = FontWeight(500)),
+                color = Ink.dim,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(CardShape)
-                    .border(1.dp, Ink.line, CardShape)
+                    .clip(CircleShape)
+                    .background(Ink.surface)
                     .pressable { onSend(prompt) }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
     }
@@ -266,18 +301,43 @@ private fun ChatItem(item: Chat.Item, onAnswer: (String, String?) -> Unit) {
     }
 }
 
+/** The steps Droid took, folded into one grey line with the latest one named; a tap opens every step. */
 @Composable
 private fun ToolCard(tools: List<Chat.Tool>) {
+    var open by remember { mutableStateOf(false) }
+    val last = tools.last().call
+    val (mark, tint) = when {
+        tools.any { it.call.status == Entry.Status.ERROR } -> Glyph.error to Ink.red
+        last.status == Entry.Status.PENDING -> Glyph.dash to Ink.faint
+        else -> Glyph.tick to Ink.live
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .border(0.5.dp, Ink.line, CardShape),
+            .clip(RoundedCornerShape(14.dp))
+            .background(Ink.surface),
     ) {
-        tools.forEachIndexed { i, tool ->
-            CallCard(tool.call, query = "")
-            if (i < tools.lastIndex) RowDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pressable { open = !open }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+            Text(
+                text = last.summary.ifBlank { "${last.tool} ${last.arg}".trim() },
+                style = Type.secondary,
+                color = Ink.dim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(text = if (tools.size == 1) "1 step" else "${tools.size} steps", style = Type.secondary, color = Ink.faint)
+            Icon(if (open) Glyph.caret else Glyph.chevronRight, contentDescription = null, tint = Ink.faint, modifier = Modifier.size(14.dp))
         }
+        if (open) tools.forEach { CallCard(it.call, query = "") }
     }
 }
 
@@ -334,70 +394,86 @@ private fun PlanCard(steps: List<Chat.Step>) {
 private fun AskCard(ask: Chat.Ask, onAnswer: (String, String?) -> Unit) {
     var whole by remember(ask.key) { mutableStateOf(false) }
     var cut by remember(ask.key) { mutableStateOf(false) }
-    GroupCard {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(text = ask.title, style = Type.body, color = Ink.text)
-            if (ask.body.isNotBlank()) {
+    Column(
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Ink.surface)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text = ask.title, style = Type.rowTitle.copy(fontSize = 16.sp, fontWeight = FontWeight(600)), color = Ink.text)
+        if (ask.body.isNotBlank()) {
+            Column {
                 Text(
                     text = ask.body.trim(),
-                    style = Type.code,
+                    style = Type.secondary,
                     color = Ink.dim,
                     maxLines = if (whole) Int.MAX_VALUE else ASK_LINES,
                     overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (!whole) cut = it.hasVisualOverflow },
-                    modifier = Modifier.padding(top = 6.dp),
                 )
                 if (cut || whole) {
                     Text(
                         text = if (whole) "Show less" else "Show all of it",
-                        style = Type.label,
+                        style = Type.secondary,
                         color = Ink.accent,
                         modifier = Modifier
                             .pressable { whole = !whole }
-                            .padding(vertical = 10.dp),
+                            .padding(top = 8.dp),
                     )
                 }
             }
-            if (ask.chosen != null) {
-                Text(
-                    text = ask.chosen,
-                    style = Type.label,
-                    color = Ink.faint,
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-            } else {
-                Column(
-                    modifier = Modifier.padding(top = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ask.options.forEach { option ->
-                        Choice(
-                            text = option.name,
-                            strong = !option.kind.startsWith("reject"),
-                            onClick = { onAnswer(ask.key, option.id) },
-                        )
-                    }
+        }
+        if (ask.chosen != null) {
+            Text(text = ask.chosen, style = Type.secondary, color = Ink.faint)
+        } else if (ask.options.size <= 2) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ask.options.forEach { option ->
+                    Choice(option.name, !option.kind.startsWith("reject"), Modifier.weight(1f)) { onAnswer(ask.key, option.id) }
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ask.options.forEach { option ->
+                    Choice(option.name, !option.kind.startsWith("reject"), Modifier.fillMaxWidth()) { onAnswer(ask.key, option.id) }
                 }
             }
         }
     }
 }
 
+/** An answer to an ask: blue for the one that goes ahead, white for the rest, so a yes is never pressed by mistake. */
 @Composable
-private fun Choice(text: String, strong: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+private fun Choice(text: String, strong: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .height(44.dp)
+            .then(if (strong) Modifier else Modifier.shadow(1.dp, shape))
             .clip(shape)
-            .background(if (strong) Ink.accent else Ink.ground)
-            .then(if (strong) Modifier else Modifier.border(1.dp, Ink.line, shape))
+            .background(if (strong) Ink.accent else Ink.tile)
             .pressable(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = Type.button, color = if (strong) Ink.ground else Ink.text, maxLines = 1)
+        Text(text = text, style = Type.button, color = if (strong) Ink.onAccent else Ink.text, maxLines = 1)
     }
+}
+
+/** A small rounded button for the header: Stop in red, New chat in the text colour. */
+@Composable
+private fun SmallButton(text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = Type.secondary.copy(fontWeight = FontWeight(500)),
+        color = color,
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Ink.surface)
+            .pressable(onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+    )
 }
 
 /**
@@ -419,7 +495,11 @@ private fun Composer(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Gutter, end = Gutter, top = 8.dp, bottom = 12.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(Ink.surface)
+            .heightIn(min = 44.dp)
+            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -432,15 +512,12 @@ private fun Composer(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Ink.surface)
-                .border(1.dp, Ink.line, RoundedCornerShape(16.dp))
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .align(Alignment.CenterVertically)
+                .padding(vertical = 5.dp),
             decorationBox = { field ->
                 if (draft.isEmpty()) {
                     Text(
-                        text = if (busy) "Add to what it is doing" else "Message Droid",
+                        text = if (busy) "Add to what it's doing" else "Ask Droid to do something",
                         style = Type.input,
                         color = Ink.faint,
                     )
@@ -450,9 +527,9 @@ private fun Composer(
         )
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(32.dp)
                 .clip(CircleShape)
-                .background(if (ready) Ink.accent else Ink.line)
+                .background(if (ready) (if (stopping) Ink.red else Ink.accent) else Ink.line)
                 .pressable {
                     when {
                         stopping -> onStop()
@@ -462,10 +539,10 @@ private fun Composer(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (stopping) Glyph.stop else Glyph.play,
+                imageVector = if (stopping) Glyph.stop else Glyph.up,
                 contentDescription = if (stopping) "Stop" else "Send",
-                tint = if (ready) Ink.ground else Ink.faint,
-                modifier = Modifier.size(18.dp),
+                tint = if (ready) Ink.onAccent else Ink.faint,
+                modifier = Modifier.size(16.dp),
             )
         }
     }

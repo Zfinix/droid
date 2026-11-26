@@ -1,7 +1,6 @@
 package dev.aster.probe.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
@@ -57,8 +56,7 @@ fun Field(
             .fillMaxWidth()
             .clip(CardShape)
             .background(Ink.surface)
-            .border(1.dp, Ink.line, CardShape)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 15.dp),
         decorationBox = { field ->
             if (value.isEmpty()) Text(text = hint, color = Ink.faint, style = Type.code)
             field()
