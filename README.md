@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/droid-icon.png" alt="Droid, with Tap the bunny" width="96" />
+<img src="docs/droid-icon.png" alt="Droid" width="96" />
 
 # Droid
 
