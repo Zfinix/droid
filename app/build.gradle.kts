@@ -21,8 +21,8 @@ android {
         applicationId = "dev.aster.probe"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.3.2"
+        versionCode = 6
+        versionName = "0.4.0"
         // The agent is only built for arm64. ML Kit ships 32-bit and x86 libs
         // too, and without this filter they let the APK install on phones
         // that then have no agent to run.
