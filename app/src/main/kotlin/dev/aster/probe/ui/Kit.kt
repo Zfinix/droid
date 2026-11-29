@@ -2,10 +2,13 @@ package dev.aster.probe.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -147,30 +150,41 @@ fun Toggle(on: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-/** Two or three ways to see the same thing, the chosen one raised on a white chip. */
+/** Two or three ways to see the same thing, the chosen one on a raised chip that slides to it. */
 @Composable
 fun Segmented(options: List<String>, chosen: String, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
-    Row(
+    val index = options.indexOf(chosen).coerceAtLeast(0)
+    val place by animateFloatAsState(index.toFloat(), spring(dampingRatio = 0.85f, stiffness = 500f), label = "segment")
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Ink.surface)
             .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        options.forEach { option ->
-            val on = option == chosen
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(32.dp)
-                    .then(if (on) Modifier.shadow(1.5.dp, RoundedCornerShape(10.dp)) else Modifier)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (on) Ink.tile else Color.Transparent)
-                    .pressable { onPick(option) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = option, style = Type.label.copy(fontSize = Type.secondary.fontSize), color = if (on) Ink.text else Ink.faint)
+        val width = maxWidth / options.size
+        Box(
+            Modifier
+                .offset { IntOffset((width * place).roundToPx(), 0) }
+                .width(width)
+                .height(32.dp)
+                .shadow(1.5.dp, RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .background(Ink.raised),
+        )
+        Row(Modifier.fillMaxWidth()) {
+            options.forEach { option ->
+                val tint by animateColorAsState(if (option == chosen) Ink.text else Ink.faint, label = "segmentText")
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .pressable { onPick(option) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = option, style = Type.label.copy(fontSize = Type.secondary.fontSize), color = tint)
+                }
             }
         }
     }

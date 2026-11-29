@@ -33,6 +33,7 @@ data class Palette(
     val well: Color,
     val edge: Color,
     val pillEdge: Color,
+    val raised: Color,
     val dark: Boolean,
 )
 
@@ -54,6 +55,7 @@ val LightPalette = Palette(
     well = Color(0xFFF1F1F4),
     edge = Color(0x12000000),
     pillEdge = Color(0x1F000000),
+    raised = Color(0xFFFFFFFF),
     dark = false,
 )
 
@@ -75,6 +77,7 @@ val DarkPalette = Palette(
     well = Color(0xFF101012),
     edge = Color(0x14FFFFFF),
     pillEdge = Color(0x29FFFFFF),
+    raised = Color(0xFF2C2C2E),
     dark = true,
 )
 
@@ -98,6 +101,7 @@ object Ink {
     val well get() = palette.well
     val edge get() = palette.edge
     val pillEdge get() = palette.pillEdge
+    val raised get() = palette.raised
 }
 
 /** Tighter tracking as type grows, looser leading as it shrinks. */
