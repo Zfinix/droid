@@ -39,15 +39,15 @@ fun ClientsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
-            .safeDrawingPadding()
-            .padding(horizontal = Gutter),
+            .safeDrawingPadding(),
     ) {
-        BackRow(title = "Paired computers", onBack = onBack, modifier = Modifier.padding(top = 8.dp))
+        TopBar(onBack = onBack, title = "Paired computers")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Gutter),
         ) {
             when {
                 loading && clients == null -> Text(
@@ -78,7 +78,7 @@ fun ClientsScreen(
             }
             Spacer(Modifier.height(Gutter))
         }
-        QuietButton(text = if (loading) "Refreshing" else "Refresh", onClick = onRefresh, modifier = Modifier.padding(bottom = Gutter))
+        QuietButton(text = if (loading) "Refreshing" else "Refresh", onClick = onRefresh, modifier = Modifier.padding(start = Gutter, end = Gutter, bottom = Gutter))
     }
 }
 

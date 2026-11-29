@@ -47,15 +47,15 @@ fun ScanScreen(camera: Boolean, problem: String?, onCode: (String) -> Unit, onCa
             .fillMaxSize()
             .background(Ink.ground)
             .safeDrawingPadding()
-            .imePadding()
-            .padding(horizontal = Gutter),
+            .imePadding(),
     ) {
-        BackRow(title = "Scan a code", onBack = onBack, modifier = Modifier.padding(top = 8.dp))
+        TopBar(onBack = onBack, title = "Scan a code")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Gutter),
         ) {
             Box(
                 modifier = Modifier

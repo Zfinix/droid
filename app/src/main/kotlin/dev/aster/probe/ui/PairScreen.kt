@@ -56,15 +56,15 @@ fun PairScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
-            .safeDrawingPadding()
-            .padding(horizontal = Gutter),
+            .safeDrawingPadding(),
     ) {
-        BackRow(title = "Pair a computer", onBack = onBack, modifier = Modifier.padding(top = 8.dp))
+        TopBar(onBack = onBack, title = "Pair a computer")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Gutter),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Waiting(pending, onAnswer, Modifier.padding(top = 12.dp))
@@ -116,7 +116,7 @@ fun PairScreen(
             text = if (code == null) "Get a code" else "New code",
             enabled = !loading,
             onClick = onNew,
-            modifier = Modifier.padding(top = 8.dp, bottom = Gutter),
+            modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp, bottom = Gutter),
         )
     }
 }

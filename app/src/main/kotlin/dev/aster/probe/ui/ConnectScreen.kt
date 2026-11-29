@@ -68,15 +68,15 @@ fun ConnectScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
-            .safeDrawingPadding()
-            .padding(horizontal = Gutter),
+            .safeDrawingPadding(),
     ) {
-        BackRow(title = "Connect a computer", onBack = onBack, modifier = Modifier.padding(top = 8.dp))
+        TopBar(onBack = onBack, title = "Connect a computer")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Gutter),
         ) {
             Waiting(pending, onAnswer, Modifier.padding(top = 12.dp))
             OneCommand(reach, onBoth, onCopy)
