@@ -47,7 +47,15 @@ a{color:inherit}a:hover{opacity:.72}
 @media (hover:hover) and (pointer:fine){.pe .dim:hover{opacity:.62}}
 .pe .swap{animation:peswap 360ms cubic-bezier(.23,1,.32,1)}
 @keyframes peswap{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@media (max-width:900px){.pe .row{flex-direction:column !important}.pe .row-rev{flex-direction:column !important}.pe .steps{grid-template-columns:minmax(0,1fr) !important}.pe .navlinks{display:none !important}}
+.pe .gal{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:8px max(40px,calc((100% - 1200px) / 2)) 44px;scroll-padding-inline:max(40px,calc((100% - 1200px) / 2))}
+.pe .gal::-webkit-scrollbar{display:none}
+.pe .gal-shot{margin:0;flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;gap:18px}
+.pe .gal-ph{position:relative;width:312px;height:657px}
+.pe .gal-ph>div{position:absolute;left:0;top:0;width:410px;transform:scale(.76);transform-origin:top left}
+.pe .gal-arrow{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06)}
+@media (max-width:700px){.pe .gal{gap:20px}.pe .gal-ph{width:262px;height:552px}.pe .gal-ph>div{transform:scale(.64)}.pe .gal-arrows{display:none !important}}
+@media (prefers-reduced-motion:reduce){.pe .gal{scroll-behavior:auto}}
+@media (max-width:900px){.pe #how > .row{flex-direction:column !important}.pe #how > .row-rev{flex-direction:column !important}.pe .steps{grid-template-columns:minmax(0,1fr) !important}.pe .navlinks{display:none !important}}
 @media (prefers-reduced-motion:reduce){.pe .press{transition:none}.pe .swap{animation:none}}
 .sim{position:relative;display:inline-block;perspective:1900px;padding:10px 30px 40px}
 .sim .ios{--w:360px;--s:.7681;position:relative;width:var(--w);aspect-ratio:1407/2956;border-radius:20.1%/9.57%;background:linear-gradient(90deg,#8f8b85 0%,#e9e6e0 1.6%,#c8c4bd 4%,#d6d2cb 50%,#c4c0b9 96%,#ece9e3 98.4%,#8b8781 100%);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75),inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -1.5px 1px rgba(90,86,80,.45),0 2px 3px rgba(20,30,50,.16),0 30px 50px -18px rgba(20,30,50,.45);transform:rotateY(var(--ry,-14deg)) rotateX(var(--rx,6deg)) rotateZ(1deg);transition:transform 1150ms cubic-bezier(.16,1,.3,1)}
@@ -332,7 +340,7 @@ a{color:inherit}a:hover{opacity:.72}
 <p style="margin: 20px auto 0; max-width: 38em; font-size: 19px; line-height: 1.5; letter-spacing: -0.014em; color: var(--body); text-wrap: pretty">A free, open source app that runs an AI agent on your Android phone. Text it from the chat app you already use, and it taps through your apps for you.</p>
 <div style="margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
 <a class="btn-dark press" href="https://droid.withaster.dev/download" style="height: 48px; padding: 0 32px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 16px; font-weight: 500"><span class="and" aria-hidden="true"></span>Download for Android</a>
-<a class="btn-light press" href="https://github.com/Zfinix/droid" style="height: 48px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; text-decoration: none; font-size: 16px; font-weight: 500">Star on GitHub</a>
+<a class="btn-light press" href="https://github.com/Zfinix/droid" style="height: 48px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 16px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink: 0"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>Star on GitHub</a>
 </div>
 <p style="margin: 16px 0 0; font-size: 14px; font-weight: 500; color: var(--muted)">Android 8 and up. Free, no account.</p>
 
@@ -392,6 +400,34 @@ a{color:inherit}a:hover{opacity:.72}
 </div>
 </section>
 
+<section id="gallery" style="padding: 140px 0 0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 40px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; color: var(--ink); text-wrap: balance">Have a look around</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--body); text-wrap: pretty">Every screen of the real app, from the first hello to settings. Scroll through, then flip it to dark.</p>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div role="group" aria-label="Theme" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.05)">
+<sc-for list="{{galThemes}}" as="t" hint-placeholder-count="2">
+<button type="button" class="press" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div class="gal-arrows" style="display: flex; gap: 8px">
+<button type="button" class="gal-arrow press" onClick="{{galPrev}}" aria-label="Previous screens"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<button type="button" class="gal-arrow press" onClick="{{galNext}}" aria-label="Next screens"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+</div>
+</div>
+<div id="gal-strip" class="gal" style="margin-top: 44px">
+<sc-for list="{{galShots}}" as="g" hint-placeholder-count="7">
+<figure class="gal-shot">
+<div class="gal-ph"><div><dc-import name="Screen" screen="{{g.id}}" theme="{{galTheme}}" hint-size="410px,864px"></dc-import></div></div>
+<figcaption style="display: flex; flex-direction: column; gap: 3px; padding: 0 6px"><span style="font-size: 16px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink)">{{g.name}}</span><span style="font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--muted)">{{g.sub}}</span></figcaption>
+</figure>
+</sc-for>
+</div>
+</section>
+
 <section id="compare" style="max-width: 1100px; margin: 0 auto; padding: 140px 40px 0">
 <h2 style="margin: 0; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; color: var(--ink); text-align: center; text-wrap: balance">Your agent doesn't need a computer</h2>
 <p style="margin: 14px auto 0; text-align: center; font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--body)">Others need a computer or a rented phone. Droid lives on yours.</p>
@@ -413,17 +449,19 @@ a{color:inherit}a:hover{opacity:.72}
 </div>
 <div style="margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
 <a class="btn-dark press" href="https://droid.withaster.dev/download" style="height: 48px; padding: 0 32px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 16px; font-weight: 500"><span class="and" aria-hidden="true"></span>Download for Android</a>
-<a class="btn-light press" href="https://github.com/Zfinix/droid" style="height: 48px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; text-decoration: none; font-size: 16px; font-weight: 500">Star on GitHub</a>
+<a class="btn-light press" href="https://github.com/Zfinix/droid" style="height: 48px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 16px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink: 0"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>Star on GitHub</a>
 </div>
 <p style="margin: 16px 0 0; font-size: 14.5px; font-weight: 500; color: var(--muted)">Android 8 and up, 64-bit phones. Not on iPhone.</p>
 </section>
 
 <footer style="background: var(--page); box-shadow: 0 -1px 0 rgba(0,0,0,.06)">
-<div style="max-width: 1200px; margin: 0 auto; padding: 32px 40px 44px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; font-size: 15px; font-weight: 500; color: var(--body)">
-<span style="display: inline-flex; align-items: center; gap: 8px"><img src="/_blob/76a053a3dff7d6a7cd35900afef7e348" alt="" style="width: 22px; height: 22px; border-radius: 6px">Droid by <a href="https://withaster.dev">Aster</a></span>
-<a href="https://droid.withaster.dev/privacy" style="margin-left: auto">Privacy</a>
-<a href="https://github.com/Zfinix/droid/issues">Report a bug</a>
-<a href="https://github.com/Zfinix/droid">GitHub</a>
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 40px 44px; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; color: var(--body)">
+<span style="display: inline-flex; align-items: center; gap: 8px"><img src="/_blob/76a053a3dff7d6a7cd35900afef7e348" alt="" style="width: 22px; height: 22px; border-radius: 6px">Droid by <a class="dim" href="https://withaster.dev" style="color: var(--ink); text-decoration: none">Aster</a></span>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px">
+<a class="dim" href="https://droid.withaster.dev/privacy" style="color: var(--body); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px">Privacy</a>
+<a class="dim" href="https://github.com/Zfinix/droid/issues" style="color: var(--body); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px">Report a bug</a>
+<a class="dim" href="https://github.com/Zfinix/droid" style="color: var(--body); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink: 0"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>GitHub</a>
+</nav>
 </div>
 </footer>
 
@@ -452,7 +490,30 @@ class Component extends DCLogic {
     const pal = PAL[this.props.palette] || PAL.Ink;
     const bd = BACKDROP[this.props.photo] || BACKDROP.Clouds;
     const tokens = Object.keys(pal).map((k) => '--' + k + ': ' + pal[k]).join('; ');
+    const galTheme = (this.state && this.state.galTheme) || 'Light';
+    const galBy = (dir) => () => {
+      const strip = document.getElementById('gal-strip');
+      if (strip) strip.scrollBy({ left: dir * 340, behavior: 'smooth' });
+    };
     return {
+      galTheme,
+      galThemes: ['Light', 'Dark'].map((m) => ({
+        label: m,
+        on: String(m === galTheme),
+        pick: () => this.setState({ galTheme: m }),
+        style: 'height: 36px; padding: 0 18px; border: 0; border-radius: 10px; font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; ' + (m === galTheme ? 'background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12)' : 'background: transparent; color: var(--muted)')
+      })),
+      galPrev: galBy(-1),
+      galNext: galBy(1),
+      galShots: [
+        { id: 'welcome', name: 'Welcome', sub: 'What it does, and what it always asks first' },
+        { id: 'model', name: 'Pick a model', sub: 'Free to start, or bring your own' },
+        { id: 'access', name: 'Screen access', sub: 'One switch, and what it is for' },
+        { id: 'where', name: 'Where to talk', sub: 'This app, Telegram or WhatsApp' },
+        { id: 'home', name: 'Home', sub: 'What it is doing, and what needs you' },
+        { id: 'chat', name: 'Chat', sub: 'It asks before it pays' },
+        { id: 'settings', name: 'Settings', sub: 'Light, dark and everything else' }
+      ],
       tokens,
       photo: bd.photo || '',
       heroPos: bd.hero || '50% 50%',

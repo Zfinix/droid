@@ -34,7 +34,15 @@ a{color:inherit}a:hover{opacity:.72}
 @media (hover:hover) and (pointer:fine){.pe .dim:hover{opacity:.62}}
 .pe .swap{animation:peswap 360ms cubic-bezier(.23,1,.32,1)}
 @keyframes peswap{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@media (max-width:900px){.pe .row{flex-direction:column !important}.pe .row-rev{flex-direction:column !important}.pe .steps{grid-template-columns:minmax(0,1fr) !important}.pe .navlinks{display:none !important}}
+.pe .gal{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:8px max(40px,calc((100% - 1200px) / 2)) 44px;scroll-padding-inline:max(40px,calc((100% - 1200px) / 2))}
+.pe .gal::-webkit-scrollbar{display:none}
+.pe .gal-shot{margin:0;flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;gap:18px}
+.pe .gal-ph{position:relative;width:312px;height:657px}
+.pe .gal-ph>div{position:absolute;left:0;top:0;width:410px;transform:scale(.76);transform-origin:top left}
+.pe .gal-arrow{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06)}
+@media (max-width:700px){.pe .gal{gap:20px}.pe .gal-ph{width:262px;height:552px}.pe .gal-ph>div{transform:scale(.64)}.pe .gal-arrows{display:none !important}}
+@media (prefers-reduced-motion:reduce){.pe .gal{scroll-behavior:auto}}
+@media (max-width:900px){.pe #how > .row{flex-direction:column !important}.pe #how > .row-rev{flex-direction:column !important}.pe .steps{grid-template-columns:minmax(0,1fr) !important}.pe .navlinks{display:none !important}}
 @media (prefers-reduced-motion:reduce){.pe .press{transition:none}.pe .swap{animation:none}}
 .sim{position:relative;display:inline-block;perspective:1900px;padding:10px 30px 40px}
 .sim .ios{--w:360px;--s:.7681;position:relative;width:var(--w);aspect-ratio:1407/2956;border-radius:20.1%/9.57%;background:linear-gradient(90deg,#8f8b85 0%,#e9e6e0 1.6%,#c8c4bd 4%,#d6d2cb 50%,#c4c0b9 96%,#ece9e3 98.4%,#8b8781 100%);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75),inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -1.5px 1px rgba(90,86,80,.45),0 2px 3px rgba(20,30,50,.16),0 30px 50px -18px rgba(20,30,50,.45);transform:rotateY(var(--ry,-14deg)) rotateX(var(--rx,6deg)) rotateZ(1deg);transition:transform 1150ms cubic-bezier(.16,1,.3,1)}
