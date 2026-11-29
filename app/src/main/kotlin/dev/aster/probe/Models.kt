@@ -260,7 +260,8 @@ object Models {
      */
     fun pretty(id: String): String = id
         .substringAfterLast('/')
-        .split('-', '_')
+        .removeSuffix(":free")
+        .split('-', '_', ':')
         .filter { it.isNotEmpty() }
         .joinToString(" ") { part ->
             when {
@@ -270,7 +271,7 @@ object Models {
             }
         }
 
-    private val ACRONYMS = setOf("glm", "gpt", "ai", "xai", "nim", "llm", "o1", "o3", "o4", "r1", "v3", "v4")
+    private val ACRONYMS = setOf("glm", "gpt", "ai", "xai", "nim", "llm", "o1", "o3", "o4", "r1", "v3", "v4", "vl")
 
     private fun key(context: Context, provider: Provider): String? =
         provider.keyVars.firstNotNullOfOrNull { name -> Env.value(context, name) }

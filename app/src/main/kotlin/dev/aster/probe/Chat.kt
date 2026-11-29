@@ -348,11 +348,11 @@ object Chat {
                 val id = update.optString("toolCallId")
                 val input = update.opt("rawInput")
                 val name = update.optString("name").ifEmpty { update.optString("kind").ifEmpty { "tool" } }
-                val command = (input as? JSONObject)?.optString("command")?.ifEmpty { null }
-                // A command says what it does better than the title made from it.
-                val arg = if (command != null) "" else update.optString("title").takeIf { it != name }.orEmpty().ifEmpty { compact(input) }
+                val described = (input as? JSONObject)?.let { Sessions.describe(name, it.toString()) }
+                val verb = described?.first ?: name
+                val arg = described?.second ?: update.optString("title").takeIf { it != name }.orEmpty().ifEmpty { compact(input) }
                 val now = System.currentTimeMillis()
-                val call = Entry.Call(now, name, arg, command, null, Entry.Status.PENDING, "", "")
+                val call = Entry.Call(now, verb, arg, described?.third, null, Entry.Status.PENDING, "", "")
                 val known = tools[id]?.first
                 val at = items.indexOfFirst { it.key == known }
                 if (at >= 0) {
@@ -376,7 +376,8 @@ object Chat {
                 val old = tool.call
                 val lasted = tools[id]?.let { System.currentTimeMillis() - it.second }
                 val summary = Sessions.resultSummary(output, status).ifEmpty { if (status == Entry.Status.OK) "ok" else "failed" }
-                items[at] = Tool(tool.key, Entry.Call(old.at, old.tool, old.arg, old.command, lasted, status, summary, output.trim()))
+                val arg = if (old.tool == "tap") Sessions.tapped(old.arg, output) else old.arg
+                items[at] = Tool(tool.key, Entry.Call(old.at, old.tool, arg, old.command, lasted, status, summary, output.trim()))
             }
             "plan" -> {
                 val steps = update.optJSONArray("entries").objects().map {

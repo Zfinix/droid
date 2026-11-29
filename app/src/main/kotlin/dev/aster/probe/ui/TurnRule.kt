@@ -23,6 +23,6 @@ fun TurnRule(label: String, time: String, first: Boolean) {
     ) {
         Text(text = label, style = Type.label, color = Ink.faint)
         HorizontalDivider(modifier = Modifier.weight(1f), thickness = 0.5.dp, color = Ink.line)
-        Text(text = time, style = Type.label, color = Ink.faint)
+        if (time.isNotEmpty()) Text(text = time, style = Type.label, color = Ink.faint)
     }
 }

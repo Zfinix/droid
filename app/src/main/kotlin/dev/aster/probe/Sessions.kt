@@ -197,7 +197,7 @@ object Sessions {
                                 else -> Entry.Status.OK
                             }
                             out[index] = Entry.Call(
-                                call.at, call.tool, call.arg, call.command,
+                                call.at, call.tool, if (call.tool == "tap") tapped(call.arg, content) else call.arg, call.command,
                                 (at - call.at).takeIf { it >= 0 }, status, resultSummary(content, status), cleanOutput(content),
                             )
                         }
@@ -209,7 +209,7 @@ object Sessions {
     }
 
     /** A call as a person would name it: `tap` and `element 3`, not run_command and JSON. */
-    private fun describe(name: String, arguments: String): Triple<String, String, String?> {
+    fun describe(name: String, arguments: String): Triple<String, String, String?> {
         val args = runCatching { JSONObject(arguments) }.getOrNull()
             ?: return Triple(name, arguments.take(CLIP), null)
         if (name != "run_command") {
@@ -240,8 +240,7 @@ object Sessions {
             status == Entry.Status.NO_CHANGE -> "No change on screen (+0 −0)"
             changed != null -> {
                 val words = changed.removePrefix("changed: ").split(' ')
-                val pkg = words.firstOrNull { it.startsWith("pkg=") }?.removePrefix("pkg=")
-                listOfNotNull(words.getOrNull(0)?.let { "changed $it ${words.getOrNull(1).orEmpty().replace('-', '−')}" }, pkg).joinToString(" · ")
+                words.getOrNull(0)?.let { "changed $it ${words.getOrNull(1).orEmpty().replace('-', '−')}" }.orEmpty()
             }
             lines.firstOrNull()?.startsWith("pkg=") == true -> {
                 val words = lines[0].split(' ')
@@ -250,6 +249,15 @@ object Sessions {
             }
             else -> lines.take(4).joinToString(" · ").take(CLIP)
         }
+    }
+
+    /** What a tap pressed, from asterctl's receipt line, so "element 4" reads as "Delete". */
+    fun tapped(arg: String, content: String): String {
+        if (!arg.startsWith("element")) return arg
+        val label = content.lines().map { it.trim() }.firstOrNull { it.startsWith("receipt: posted (") }
+            ?.removePrefix("receipt: posted (")?.removeSuffix(")")?.substringBefore(" via ")?.trim()
+            ?.removeSurrounding("(", ")")?.removeSurrounding("\"")?.trim()
+        return label?.ifEmpty { null } ?: arg
     }
 
     private fun cleanOutput(content: String): String =
@@ -386,6 +394,9 @@ fun ago(at: Long, now: Long = System.currentTimeMillis()): String {
 }
 
 /** `2h 14m`, `38s`: how long something has been going. */
+/** "1 step", "4 steps": a count with its word, singular when there is one. */
+fun counted(n: Int, one: String, many: String = one + "s"): String = "$n ${if (n == 1) one else many}"
+
 fun duration(ms: Long): String {
     val secs = ms / 1000
     val h = secs / 3600

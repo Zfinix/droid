@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
@@ -45,19 +46,61 @@ import androidx.compose.ui.unit.sp
 import dev.aster.probe.Chat
 import dev.aster.probe.Entry
 
-/** Consecutive tool calls share one card, as they do in a session log; everything else stands alone. */
+/** One answer's chain of thought, its reasoning and its steps, as Round shows it; everything else stands alone. */
 private sealed interface Shown {
     data class One(val item: Chat.Item) : Shown
-    data class Tools(val tools: List<Chat.Tool>) : Shown
+    data class Chain(val thought: String, val calls: List<Entry.Call>, val live: Boolean) : Shown
 }
 
+/**
+ * Splits the chat into turns. Within an answer, the thinking and the steps
+ * gather into one chain, the plan sits above it, Droid's words follow as one
+ * reply, and an ask or a notice stays where it fell.
+ */
 private fun group(items: List<Chat.Item>): List<Shown> {
     val out = mutableListOf<Shown>()
-    for (item in items) {
-        val last = out.lastOrNull()
-        if (item is Chat.Tool && last is Shown.Tools) out[out.lastIndex] = Shown.Tools(last.tools + item)
-        else out += if (item is Chat.Tool) Shown.Tools(listOf(item)) else Shown.One(item)
+    val thought = StringBuilder()
+    val calls = mutableListOf<Entry.Call>()
+    val said = mutableListOf<Chat.Said>()
+    val plans = mutableListOf<Chat.Item>()
+    val rest = mutableListOf<Chat.Item>()
+    var gap = false
+    fun flush(live: Boolean) {
+        plans.forEach { out += Shown.One(it) }
+        if (thought.isNotBlank() || calls.isNotEmpty()) out += Shown.Chain(thought.toString(), calls.toList(), live)
+        if (said.isNotEmpty()) out += Shown.One(said.first().copy(text = said.joinToString("\n\n") { it.text.trim() }))
+        rest.forEach { out += Shown.One(it) }
+        thought.clear(); calls.clear(); said.clear(); plans.clear(); rest.clear(); gap = false
     }
+    for (item in items) {
+        when {
+            item is Chat.Said && !item.agent -> {
+                flush(false)
+                out += Shown.One(item)
+            }
+            item is Chat.Said -> said += item
+            item is Chat.Thought -> {
+                if (gap && thought.isNotBlank()) thought.append("\n\n")
+                gap = false
+                thought.append(item.text)
+            }
+            item is Chat.Tool -> {
+                said.forEach { narration ->
+                    if (thought.isNotBlank()) thought.append("\n\n")
+                    thought.append(narration.text.trim())
+                }
+                said.clear()
+                calls += item.call
+                gap = true
+            }
+            item is Chat.Plan -> {
+                plans.clear()
+                plans += item
+            }
+            else -> rest += item
+        }
+    }
+    flush(true)
     return out
 }
 
@@ -92,6 +135,7 @@ fun ChatScreen(
     onBack: () -> Unit,
 ) {
     var draft by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
     val list = rememberLazyListState()
     val shown = group(items)
     val tail = (items.lastOrNull() as? Chat.Said)?.text?.length ?: 0
@@ -120,9 +164,9 @@ fun ChatScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
-                .padding(start = 4.dp, end = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .height(56.dp)
+                .padding(start = 12.dp, end = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(44.dp).clip(CircleShape).pressable(onBack), contentAlignment = Alignment.Center) {
@@ -166,17 +210,23 @@ fun ChatScreen(
             ) {
                 items(shown.size) { i ->
                     when (val row = shown[i]) {
-                        is Shown.Tools -> ToolCard(row.tools)
+                        is Shown.Chain -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (row.thought.isNotBlank()) {
+                                ThoughtFold(row.thought, active = row.live && busy && items.lastOrNull() is Chat.Thought)
+                            }
+                            StepsCard(row.calls, working = row.live && busy)
+                        }
                         is Shown.One -> ChatItem(row.item, onAnswer)
                     }
                 }
                 if (starting || busy && items.lastOrNull().let { it is Chat.Said && !it.agent }) {
                     item {
-                        Text(
+                        Shimmer(
                             text = if (starting) "Starting the agent" else "Thinking",
-                            style = Type.secondary,
-                            color = Ink.faint,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                            active = true,
+                            style = Type.body,
+                            color = Ink.text,
+                            modifier = Modifier.padding(vertical = 4.dp),
                         )
                     }
                 }
@@ -230,6 +280,7 @@ fun ChatScreen(
                 enabled = open,
                 busy = busy,
                 onSend = {
+                    focus.clearFocus()
                     onSend(draft)
                     draft = ""
                 },
@@ -287,7 +338,7 @@ private fun Starters(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
 private fun ChatItem(item: Chat.Item, onAnswer: (String, String?) -> Unit) {
     when (item) {
         is Chat.Said -> MessageBubble(markdown(item.text), item.agent)
-        is Chat.Thought -> Thought(item.text)
+        is Chat.Thought -> ThoughtFold(item.text, active = false)
         is Chat.Plan -> PlanCard(item.steps)
         is Chat.Ask -> AskCard(item, onAnswer)
         is Chat.Notice -> EventRow(
@@ -297,65 +348,8 @@ private fun ChatItem(item: Chat.Item, onAnswer: (String, String?) -> Unit) {
             error = item.error,
             detail = null,
         )
-        is Chat.Tool -> ToolCard(listOf(item))
+        is Chat.Tool -> StepsCard(listOf(item.call), working = false)
     }
-}
-
-/** The steps Droid took, folded into one grey line with the latest one named; a tap opens every step. */
-@Composable
-private fun ToolCard(tools: List<Chat.Tool>) {
-    var open by remember { mutableStateOf(false) }
-    val last = tools.last().call
-    val (mark, tint) = when {
-        tools.any { it.call.status == Entry.Status.ERROR } -> Glyph.error to Ink.red
-        last.status == Entry.Status.PENDING -> Glyph.dash to Ink.faint
-        else -> Glyph.tick to Ink.live
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Ink.surface),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .pressable { open = !open }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
-            Text(
-                text = last.summary.ifBlank { "${last.tool} ${last.arg}".trim() },
-                style = Type.secondary,
-                color = Ink.dim,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(text = if (tools.size == 1) "1 step" else "${tools.size} steps", style = Type.secondary, color = Ink.faint)
-            Icon(if (open) Glyph.caret else Glyph.chevronRight, contentDescription = null, tint = Ink.faint, modifier = Modifier.size(14.dp))
-        }
-        if (open) tools.forEach { CallCard(it.call, query = "") }
-    }
-}
-
-/** The agent thinking aloud: two quiet lines, the rest a tap away. */
-@Composable
-private fun Thought(text: String) {
-    var open by remember { mutableStateOf(false) }
-    Text(
-        text = text.trim(),
-        style = Type.secondary,
-        color = Ink.faint,
-        maxLines = if (open) Int.MAX_VALUE else 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .pressable { open = !open }
-            .padding(horizontal = 2.dp, vertical = 4.dp),
-    )
 }
 
 @Composable

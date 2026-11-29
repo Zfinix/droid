@@ -20,7 +20,9 @@ import dev.aster.probe.LearnedSkill
 import dev.aster.probe.Entry
 import dev.aster.probe.Note
 import dev.aster.probe.Session
+import dev.aster.probe.Models
 import dev.aster.probe.compact
+import dev.aster.probe.counted
 import dev.aster.probe.duration
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -55,96 +57,105 @@ fun HistoryScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink.ground)
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Gutter, vertical = Gutter),
+            .safeDrawingPadding(),
     ) {
-        BackRow(title = "History", onBack = onBack)
-
-        Spacer(Modifier.height(SectionGap))
-        SectionLabel("All time")
-        Spacer(Modifier.height(LabelGap))
-        GroupCard {
-            Row(Modifier.fillMaxWidth()) {
-                StatTile("Sessions", sessions.size.toString(), Modifier.weight(1f))
-                StatTile("Turns", sessions.sumOf { it.turns }.toString(), Modifier.weight(1f))
-                StatTile("Tool calls", sessions.sumOf { it.calls }.toString(), Modifier.weight(1f))
-            }
-            RowDivider()
-            Row(Modifier.fillMaxWidth()) {
-                StatTile("Tokens", compact(sessions.sumOf { it.promptTokens + it.completionTokens }), Modifier.weight(1f))
-                StatTile("Total time", duration(sessions.sumOf { it.lastAt - it.createdAt }), Modifier.weight(1f))
-                StatTile("Skills", skills.count { it.learned }.toString(), Modifier.weight(1f))
-            }
-        }
-
-        Spacer(Modifier.height(SectionGap))
-        LabelRow("Sessions", if (loading) "Loading…" else if (matches == null) "${sessions.size}" else "${shown.size} of ${sessions.size}")
-        Spacer(Modifier.height(LabelGap))
-        SearchField(query = query, hint = "Search sessions", onQuery = onQuery)
-        Spacer(Modifier.height(LabelGap))
-        if (shown.isEmpty()) {
-            EmptyCard(
-                when {
-                    loading -> "Loading sessions…"
-                    query.isBlank() -> "Talk to the agent. Its sessions show here."
-                    else -> "No sessions match “$query”."
-                },
-            )
-        } else {
-            GroupCard {
-                shown.forEachIndexed { i, s ->
-                    val hits = matches?.get(s.id)
-                    ListItemRow(
-                        title = s.label,
-                        line2 = "${day.format(Date(s.createdAt))} · ${duration(s.lastAt - s.createdAt)}" +
-                            (s.model?.let { " · ${it.substringAfterLast('/')}" } ?: ""),
-                        line3 = "${s.turns} turns · ${s.calls} calls · ${compact(s.promptTokens + s.completionTokens)} tokens · ${s.errors} errors" +
-                            (hits?.let { " · $it matches" } ?: ""),
-                        accent = hits != null,
-                        onClick = { onOpen(s) },
-                    )
-                    if (i < shown.lastIndex) RowDivider()
-                }
-            }
-        }
-
-        Spacer(Modifier.height(SectionGap))
-        LabelRow("Skills", skills.size.toString())
-        Spacer(Modifier.height(LabelGap))
-        if (skills.isEmpty()) {
-            EmptyCard("The agent writes a skill here each time it completes a task.")
-        } else {
-            GroupCard {
-                skills.forEachIndexed { i, sk ->
-                    ListItemRow(
-                        title = sk.name,
-                        line2 = if (sk.learned) sk.description else "Built-in. ${sk.description}",
-                        line3 = skillMeta(sk),
-                        onClick = { onOpenSkill(sk) },
-                    )
-                    if (i < skills.lastIndex) RowDivider()
-                }
-            }
-        }
-
-        if (notes.isNotEmpty()) {
-            Spacer(Modifier.height(SectionGap))
-            LabelRow("Memory", notes.size.toString())
+        TopBar(onBack = onBack, title = "History")
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = Gutter, end = Gutter, bottom = Gutter),
+        ) {
+            Spacer(Modifier.height(6.dp))
+            SectionLabel("All time")
             Spacer(Modifier.height(LabelGap))
             GroupCard {
-                notes.forEachIndexed { i, note ->
-                    ListItemRow(
-                        title = note.name,
-                        line2 = note.description,
-                        line3 = "Remembered",
-                        onClick = { onOpenNote(note) },
-                    )
-                    if (i < notes.lastIndex) RowDivider()
+                Row(Modifier.fillMaxWidth()) {
+                    StatTile("Sessions", sessions.size.toString(), Modifier.weight(1f))
+                    StatTile("Messages", sessions.sumOf { it.turns }.toString(), Modifier.weight(1f))
+                    StatTile("Steps", sessions.sumOf { it.calls }.toString(), Modifier.weight(1f))
+                }
+                RowDivider()
+                Row(Modifier.fillMaxWidth()) {
+                    StatTile("Tokens", compact(sessions.sumOf { it.promptTokens + it.completionTokens }), Modifier.weight(1f))
+                    StatTile("Total time", duration(sessions.sumOf { it.lastAt - it.createdAt }), Modifier.weight(1f))
+                    StatTile("Learned skills", skills.count { it.learned }.toString(), Modifier.weight(1f))
                 }
             }
+
+            Spacer(Modifier.height(SectionGap))
+            LabelRow("Sessions", if (loading) "Loading…" else if (matches == null) "${sessions.size}" else "${shown.size} of ${sessions.size}")
+            Spacer(Modifier.height(LabelGap))
+            SearchField(query = query, hint = "Search sessions", onQuery = onQuery)
+            Spacer(Modifier.height(LabelGap))
+            if (shown.isEmpty()) {
+                EmptyCard(
+                    when {
+                        loading -> "Loading sessions…"
+                        query.isBlank() -> "Talk to the agent. Its sessions show here."
+                        else -> "No sessions match “$query”."
+                    },
+                )
+            } else {
+                GroupCard {
+                    shown.forEachIndexed { i, s ->
+                        val hits = matches?.get(s.id)
+                        ListItemRow(
+                            title = s.label,
+                            line2 = "${day.format(Date(s.createdAt))} · ${duration(s.lastAt - s.createdAt)}" +
+                                (s.model?.let { " · ${Models.pretty(it)}" } ?: ""),
+                            line3 = listOfNotNull(
+                                counted(s.calls, "step"),
+                                "${compact(s.promptTokens + s.completionTokens)} tokens",
+                                if (s.errors > 0) counted(s.errors, "error") else "No errors",
+                                hits?.let { counted(it, "match", "matches") },
+                            ).joinToString(" · "),
+                            accent = hits != null,
+                            onClick = { onOpen(s) },
+                        )
+                        if (i < shown.lastIndex) RowDivider()
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(SectionGap))
+            LabelRow("Skills", skills.size.toString())
+            Spacer(Modifier.height(LabelGap))
+            if (skills.isEmpty()) {
+                EmptyCard("The agent writes a skill here each time it completes a task.")
+            } else {
+                GroupCard {
+                    skills.forEachIndexed { i, sk ->
+                        ListItemRow(
+                            title = sk.name,
+                            line2 = if (sk.learned) sk.description else "Built-in. ${sk.description}",
+                            line3 = skillMeta(sk),
+                            onClick = { onOpenSkill(sk) },
+                        )
+                        if (i < skills.lastIndex) RowDivider()
+                    }
+                }
+            }
+
+            if (notes.isNotEmpty()) {
+                Spacer(Modifier.height(SectionGap))
+                LabelRow("Memory", notes.size.toString())
+                Spacer(Modifier.height(LabelGap))
+                GroupCard {
+                    notes.forEachIndexed { i, note ->
+                        ListItemRow(
+                            title = note.name,
+                            line2 = note.description,
+                            line3 = "Remembered",
+                            onClick = { onOpenNote(note) },
+                        )
+                        if (i < notes.lastIndex) RowDivider()
+                    }
+                }
+            }
+            Spacer(Modifier.height(SectionGap))
         }
-        Spacer(Modifier.height(SectionGap))
     }
     reading?.let { SkillSheet(it, onCloseReading) }
     viewing?.let { SessionSheet(it, viewingLines, onCloseViewing) }
